@@ -145,22 +145,25 @@ function factorCurves({ f: factor, also }, others, values) {
   };
   const curves = equationCurves(factor, () => 0, values);
   if ([-1e3, -4.1, -0.6, 0, 0.37, 5.3, 1e3].every(x => [-1e3, -2.3, 0, 0.7, 1e3].every(y => exists(x, y)))) return curves;
-  return curves.map(({ f, F, xOnly }) => {
+  return curves.map(({ f, F, xOnly, check }) => {
     if (f) return { f: x => { const y = f(x); return exists(x, y) ? y : NaN; } };
     if (F) return { F: (x, y) => exists(x, y) ? F(x, y) : NaN };
+    if (check) return { xOnly, check: x => check(x) && [-1e3, -2.3, 0, 0.7, 1e3].some(y => exists(x, y)) };
     return { F: (x, y) => exists(x, y) ? xOnly(x) : NaN };
   });
 }
 
 function equationCurves(left, right, values) {
-  for (const [a, b] of [[left, right], [right, left]]) {
-    if (a.solve && !b.hasY) return a.solve(0, values, 0).map((_, n) => ({ f: x => a.solve(x, values, b(x, values))[n] }));
-  }
   if (!left.hasY && !right.hasY) return [{ xOnly: x => left(x, values) - right(x, values) }];
   const v = { ...values };
   const F = (x, y) => { v.y = y; return left(x, v) - right(x, v); };
   const branches = quadraticBranches(F);
-  return branches ? branches.map(f => ({ f })) : [{ F }];
+  const vertical = branches?.vertical ? [branches.vertical] : [];   // x²y = x² has the line x = 0 too
+  for (const [a, b] of [[left, right], [right, left]]) {
+    if (a.solve && !b.hasY) return [...a.solve(0, values, 0).map((_, n) => ({ f: x => a.solve(x, values, b(x, values))[n] })), ...vertical];
+  }
+  if (!branches) return [{ F }];
+  return [...branches.map(f => ({ f })), ...vertical];
 }
 
 // One side of the equation: {f, constants, bases}

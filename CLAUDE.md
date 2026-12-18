@@ -73,5 +73,10 @@ written together with Claude (Anthropic).
 - `+ 0·√(…)` cuts a curve to a region (the heart example): where the root does not exist, the curve is
   not drawn.
 - Mouse wheel over a slider: steps of 1 beyond ±10, steps of 0.1 closer to zero.
-- Known small issues: `y=x^2y` loses the lines x = ±1; square brackets typed on the keyboard;
-  Google Play would need targetSdk 35 and edge-to-edge.
+- An equation that holds for every y at some x (`y=x^2y` at x = ±1, `x^2y=x^2` at x = 0) gets vertical lines
+  there: `quadraticBranches` returns them as `vertical` ({xOnly, check}).
+- **Checking a line on x = 0 or y = 0 in a screenshot:** put the axes under the curves first
+  (`changeSetting('axes','bottom')`), or the axis hides the line (or seems to be it).
+- Opening an example over existing formulas asks `confirm()`, which stops a headless page: in tests set
+  `window.confirm = () => true` first.
+- Known small issues: square brackets typed on the keyboard; Google Play would need targetSdk 35 and edge-to-edge.
