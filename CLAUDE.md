@@ -57,8 +57,10 @@ written together with Claude (Anthropic).
 - **Changing how the program behaves means changing the guide in the same commit**, in both languages.
 - **Before every release regenerate all guide pictures**, even if the change "does not touch" them, and
   look at what changed: an old screenshot (another version number, a missing button) confuses readers.
-  `python tools/guide_shots.py docs/img/en en` and `… docs/img/uk uk`, then the same with `cut`
-  (the heart-with-a-sine picture). Needs Google Chrome and Pillow.
+  `.venv/Scripts/python tools/guide_shots.py docs/img/en en` and `… docs/img/uk uk`, then the same with `cut`
+  (the two heart pictures). Needs Google Chrome and Pillow.
+- Pillow lives in the project's own `.venv` (not in Git): run the guide scripts with `.venv/Scripts/python`.
+  On a fresh computer: `python -m venv .venv` and `.venv/Scripts/python -m pip install -r tools/requirements.txt`.
 - `tools/cdp.py` drives headless Chrome on port 9377. Always terminate the Chrome you start: a leftover
   one keeps old formulas and settings and makes later tests and pictures wrong (`cdp.py` now refuses
   a busy port).
