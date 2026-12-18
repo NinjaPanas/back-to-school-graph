@@ -3,8 +3,10 @@
 import socket,os,base64,json,struct,subprocess,time,urllib.request,tempfile
 class Page:
     def __init__(s,url,w=1536,h=864):
-        try: socket.create_connection(("127.0.0.1",9377),timeout=.5).close()
-        except OSError: pass
+        for _ in range(50):   # the previous Chrome may still be closing
+            try: socket.create_connection(("127.0.0.1",9377),timeout=.5).close()
+            except OSError: break
+            time.sleep(.2)
         else: raise RuntimeError("Port 9377 is busy: an earlier headless Chrome is still running, close it first")
         s.p=subprocess.Popen([r"C:\Program Files\Google\Chrome\Application\chrome.exe","--headless=new","--remote-debugging-port=9377","--remote-allow-origins=*",f"--user-data-dir={tempfile.mkdtemp()}",f"--window-size={w},{h}","about:blank"],stderr=subprocess.DEVNULL)
         for _ in range(60):

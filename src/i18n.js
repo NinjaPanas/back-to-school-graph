@@ -19,7 +19,7 @@ const TEXTS = {
     savePicture: 'Зберегти картинку графіка', transparent: 'Прозорий фон',
     pngNote: 'звичайна картинка', svgNote: 'векторна, завжди чітка',
 
-    showCurve: 'Показати або сховати криву. Утримуй — вибрати колір', curveColor: 'Колір кривої', restored: 'Повернуто формули з минулого разу', tooDeep: 'Забагато вкладених дужок', whatsWrong: 'Що не так?', author: 'Автор', madeWith: 'Написано разом із Claude (Anthropic)', about: 'Про програму', cut: 'Вирізати', copy: 'Копіювати', paste: 'Вставити', selectAll: 'Вибрати все',
+    showCurve: 'Показати або сховати криву. Утримуй — вибрати колір', curveColor: 'Колір кривої', restored: 'Повернуто формули з минулого разу', tooDeep: 'Забагато вкладених дужок', whatsWrong: 'Що не так?', author: 'Автор', guide: 'Інструкція', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/uk.html', madeWith: 'Написано разом із Claude (Anthropic)', about: 'Про програму', cut: 'Вирізати', copy: 'Копіювати', paste: 'Вставити', selectAll: 'Вибрати все',
     pasteFailed: 'Телефон не дав вставити. Спробуй кнопку буфера на клавіатурі телефону', copyFailed: 'Не вдалося скопіювати', formula: 'Формула', removeRow: 'Видалити рядок',
     gripTitle: 'Перетягни: верхній рядок малюється поверх нижніх', grip: 'Перетягнути рядок',
     latinOnly: 'Тут потрібні латинські літери', noFreeLetters: 'Вільних букв більше немає',
@@ -45,6 +45,7 @@ const TEXTS = {
     ex_heartSine: 'Серце з синусоїдою всередині', ex_smile: 'Усмішка (a < 0 — сумна)',
     ex_line: 'Пряма y = kx + b', ex_parabola: 'Парабола y = a(x − b)² + c', ex_sine: 'Синусоїда y = a sin(kx + b)',
     ex_hyperbola: 'Гіпербола y = k/x', ex_circle: 'Коло (x − a)² + (y − b)² = r²',
+    ex_diamond: 'Ромб |x| + |y| = a', ex_sinCos: 'Похилі прямі sin x = cos y', ex_squares: 'Клітинка sin(πx)·sin(πy) = 0',
     ex_rose: 'Чотирипелюсткова троянда', ex_lemniscate: 'Лемніската Бернуллі', ex_folium: 'Декартів лист',
     downloaded: 'Файл «{0}» — у завантаженнях', saved: 'Збережено', notSaved: 'Не збережено',
     unreadable: 'Не вдалося прочитати файл',
@@ -72,7 +73,7 @@ const TEXTS = {
     savePicture: 'Save a picture of the graph', transparent: 'Transparent background',
     pngNote: 'ordinary picture', svgNote: 'vector, always sharp',
 
-    showCurve: 'Show or hide the curve. Hold to choose a colour', curveColor: 'Curve colour', restored: 'Your formulas from last time are back', tooDeep: 'Too many nested brackets', whatsWrong: 'What is wrong?', author: 'Author', madeWith: 'Written together with Claude (Anthropic)', about: 'About', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all',
+    showCurve: 'Show or hide the curve. Hold to choose a colour', curveColor: 'Curve colour', restored: 'Your formulas from last time are back', tooDeep: 'Too many nested brackets', whatsWrong: 'What is wrong?', author: 'Author', guide: 'Guide', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/', madeWith: 'Written together with Claude (Anthropic)', about: 'About', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all',
     pasteFailed: 'The phone did not allow pasting. Try the clipboard button on the phone keyboard', copyFailed: 'Could not copy', formula: 'Formula', removeRow: 'Delete the row',
     gripTitle: 'Drag: the top row is drawn above the lower ones', grip: 'Drag the row',
     latinOnly: 'Latin letters are needed here', noFreeLetters: 'No free letters left',
@@ -98,6 +99,7 @@ const TEXTS = {
     ex_heartSine: 'A heart with a sine inside', ex_smile: 'Smiley (a < 0 — sad)',
     ex_line: 'Line y = kx + b', ex_parabola: 'Parabola y = a(x − b)² + c', ex_sine: 'Sine wave y = a sin(kx + b)',
     ex_hyperbola: 'Hyperbola y = k/x', ex_circle: 'Circle (x − a)² + (y − b)² = r²',
+    ex_diamond: 'Diamond |x| + |y| = a', ex_sinCos: 'Slanted lines sin x = cos y', ex_squares: 'Squares sin(πx)·sin(πy) = 0',
     ex_rose: 'Four-petal rose', ex_lemniscate: 'Lemniscate of Bernoulli', ex_folium: 'Folium of Descartes',
     downloaded: 'File “{0}” is in Downloads', saved: 'Saved', notSaved: 'Not saved',
     unreadable: 'Could not read the file',
@@ -120,4 +122,5 @@ function translatePage() {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
   for (const e of document.querySelectorAll('[data-t-title]')) e.title = t(e.dataset.tTitle);
   for (const e of document.querySelectorAll('[data-t-label]')) e.setAttribute('aria-label', t(e.dataset.tLabel));
+  document.getElementById('guideLink').href = t('guideUrl');   // the guide in the program's language
 }
