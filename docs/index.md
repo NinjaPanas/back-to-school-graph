@@ -290,6 +290,21 @@ More to try: `y = log₂(x)`, `x = y²`, `y² = x³ − 3x + 2`, `x·y = 1`, `y 
 
 <p align="center"><img src="img/en/ex-log.png" width="300" alt="Graph of y = log₂(x)"></p>
 
+### A product equal to zero: squares
+
+<p align="center"><img src="img/en/ex-squares.png" width="300" alt="The squares sin(πx)·sin(πy) = 0"></p>
+
+**sin(πx)·sin(πy) = 0** draws a grid of squares (**File** → **Examples…** → **Squares**). Why?
+
+- A product is 0 when **at least one** factor is 0.
+- sin(πx) = 0 when x is a whole number: x = …, −2, −1, 0, 1, 2, … These are vertical lines.
+- sin(πy) = 0 when y is a whole number. These are horizontal lines.
+- So the equation holds on both sets of lines at once, and together they make the squares.
+  (The lines x = 0 and y = 0 are there too, they lie under the axes.)
+
+The same trick draws several curves in one row: **(y − x)(y + x) = 0** is the two lines y = x and y = −x,
+and **(x² + y² − 4)(y − x²) = 0** is a circle and a parabola together.
+
 ### A curve inside another one: a sine inside the heart
 
 <p align="center"><img src="img/en/ex-heart-sine.png" width="300" alt="A sine wave drawn only inside the heart"></p>
