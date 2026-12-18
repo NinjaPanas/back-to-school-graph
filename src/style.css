@@ -57,6 +57,7 @@ dialog [type=text] { flex: 1; width: auto; min-width: 0; height: 38px; padding: 
 dialog .foot { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 0 12px; margin-bottom: -12px; background: var(--surface); }
 .wide { min-height: 40px; padding: 4px 12px; text-align: left; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .wide b { display: inline-block; min-width: 54px; font-size: 16px; }
+select.wide { color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 #open { font-size: 16px; text-align: center; }
 #fileMessage { min-height: 18px; color: var(--warning); font-size: 14px; overflow-wrap: anywhere; }
 dialog .done { height: 40px; background: var(--fill); color: var(--on-fill); border: 0; border-radius: 8px; }
