@@ -339,7 +339,8 @@ The **File** button (💾 on a phone):
 <p align="center"><img src="img/en/phone-file.png" width="340" alt="The File window"></p>
 
 - **Examples…** — ready lessons to open and play with: a heart with a sine inside, a smiley, a line, a parabola,
-  a sine wave, a hyperbola and a circle with sliders, a rose, the lemniscate, the folium of Descartes.
+  a sine wave, a hyperbola, a circle and a diamond with sliders, slanted lines sin x = cos y, squares,
+  a rose, the lemniscate, the folium of Descartes.
 - **Name** — the file will be called this.
 - **Save the lesson** — all the formulas, constants and the visible part of the graph:
   - **.b2s** — a small file for this program. Open it later with **Open…**;
@@ -374,7 +375,8 @@ The **File** button (💾 on a phone):
   and the decimal sign is a comma.
 - On a computer there are two more switches: **Axes and numbers above the graphs** and
   **Intersection and tangency points** (the same as the **Axes** and **Points** buttons under the graph).
-- At the bottom: about the program — version, author, licence.
+- At the bottom: about the program — version, author, licence, and links to this **Guide** (in the program's language)
+  and to the project on **GitHub**.
 
 ---
 
