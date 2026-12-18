@@ -108,6 +108,15 @@ if want("graphs"):
         p.js("changeSetting('grid','fine')")
     finally:p.p.terminate()
 
+# ---------- a product equal to zero: sin(πx)·sin(πy) = 0 draws a grid of squares ----------
+if want("squares"):
+    p=graph_page()
+    try:
+        p.js("changeSetting('points','hide')")   # the dots would hide the squares
+        setf(p,"\\sin\\left(\\pi x\\right)\\sin\\left(\\pi y\\right)=0");view(p,0,0,4);shot(p,"ex-squares",square(p),pad=0)
+        p.js("changeSetting('points','show')")
+    finally:p.p.terminate()
+
 # ---------- a curve cut by another one: the sine only inside the heart (only on request: «cut») ----------
 if "cut" in ONLY:
     p=graph_page()
