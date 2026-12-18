@@ -22,7 +22,7 @@ written together with Claude (Anthropic).
   a short Ukrainian line. End with the Co-Authored-By line for Claude.
 - Changes to docs or tools only (no change to the built HTML) do not bump the version.
 - **Pushing and releasing happen only when the owner says so.** A release:
-  1. `python build.py` and `python build_apk.py` (the APK build also rebuilds the HTML);
+  1. `.venv/Scripts/python build.py` and `.venv/Scripts/python build_apk.py` (the APK build also rebuilds the HTML);
   2. regenerate **all** guide pictures and compare them with the old ones (see below);
   3. `git push origin main` and the tags;
   4. `gh release create v<version> B2SG.<version>.html B2SG.<version>.apk --notes-file …`
@@ -59,13 +59,19 @@ written together with Claude (Anthropic).
   look at what changed: an old screenshot (another version number, a missing button) confuses readers.
   `.venv/Scripts/python tools/guide_shots.py docs/img/en en` and `… docs/img/uk uk`, then the same with `cut`
   (the two heart pictures). Needs Google Chrome and Pillow.
-- Pillow lives in the project's own `.venv` (not in Git): run the guide scripts with `.venv/Scripts/python`.
+- Pillow and Markdown live in the project's own `.venv` (not in Git): run `build.py`, `build_apk.py` and the guide
+  scripts with `.venv/Scripts/python`.
   On a fresh computer: `python -m venv .venv` and `.venv/Scripts/python -m pip install -r tools/requirements.txt`.
 - `tools/cdp.py` drives headless Chrome on port 9377. Always terminate the Chrome you start: a leftover
   one keeps old formulas and settings and makes later tests and pictures wrong (`cdp.py` now refuses
   a busy port).
 
 ## Decisions worth knowing
+
+- **The guide is inside the program too** (since 0.4.0): `build.py` turns `docs/index.md` and `docs/uk.md` into HTML
+  (Python-Markdown) with the pictures as small WebP, into `<dialog id="guide">`. Parts between
+  `<!-- not in the program: from here -->` and `<!-- … to here -->` are only for the site. The build fails if a
+  `#link` in the guide points to a missing section. A lesson saved as HTML carries the guide too (~2.2 MB).
 
 - `sin⁻¹(x)` is arcsin (also cos, tg/tan, ctg/cot); `sin(x)⁻¹` is 1/sin x; `ln⁻¹` etc. show a hint.
 - Axis numbers are drawn over the curves with a background halo and may hide a bit of a curve; this is

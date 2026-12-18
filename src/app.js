@@ -885,6 +885,25 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });   // a click outside the window
 }
 
+// ---------- the guide, inside the program: works without internet ----------
+// It opens over the program, the formulas stay as they were. Back: the button, Esc, or Android's Back (androidBack).
+// Closed and opened again, it is where it was left.
+$('guideLink').onclick = e => {
+  e.preventDefault();
+  $('settings').close();
+  $('guide').showModal();
+  $('guideBack').focus({ preventScroll: true });
+};
+$('guideBack').onclick = () => $('guide').close();
+// «see section 3»: within the guide, without touching the page's address
+$('guideText').addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  e.preventDefault();
+  const article = $('guideText').querySelector(`article[lang="${settings.lang}"]`);
+  article.querySelector(`[id="${CSS.escape(decodeURIComponent(link.hash.slice(1)))}"]`)?.scrollIntoView();
+});
+
 $('home').onclick = () => plot.reset();
 // the «Points» and «Axes» buttons on the graph and the same items in the settings are one and the same
 const showSwitches = () => {

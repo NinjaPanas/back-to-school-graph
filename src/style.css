@@ -103,6 +103,31 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .row.bad math-field { color: var(--error); }
 .remove { flex: none; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 22px; }
 
+/* the guide: over the whole window, the header with the way back always on top */
+dialog#guide { width: min(100% - 24px, 900px); max-width: none; height: calc(100% - 24px); max-height: none; margin: 12px auto;
+  display: none; flex-direction: column; }
+dialog#guide[open] { display: flex; }
+#guide header { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+#guide header h2 { flex: 1; margin: 0; font-size: 18px; }
+#guideBack { height: 40px; padding: 0 14px; background: var(--fill); color: var(--on-fill); border: 0; border-radius: 8px; font-size: 16px; }
+#guideOnline { color: var(--accent); font-size: 14px; }
+#guideText { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 24px; line-height: 1.5; }
+html[lang=uk] #guideText article[lang=en], html[lang=en] #guideText article[lang=uk] { display: none; }
+#guideText h1 { font-size: 24px; margin: 16px 0 8px; }
+#guideText h2 { font-size: 21px; margin: 28px 0 8px; }
+#guideText h3 { font-size: 17px; margin: 20px 0 6px; }
+#guideText a { color: var(--accent); }
+#guideText img { max-width: 100%; height: auto; vertical-align: middle; border-radius: 4px; }
+#guideText p[align=center] { text-align: center; }
+#guideText table { border-collapse: collapse; margin: 8px 0; display: block; overflow-x: auto; }
+#guideText th, #guideText td { border: 1px solid var(--border); padding: 5px 8px; vertical-align: top; }
+#guideText code, #guideText pre { background: var(--page); border-radius: 4px; font: 14px Consolas, monospace; }
+#guideText code { padding: 1px 4px; }
+#guideText pre { padding: 8px 12px; overflow-x: auto; }
+#guideText pre code { padding: 0; }
+#guideText blockquote { margin: 8px 0; padding: 2px 12px; border-left: 4px solid var(--border); color: var(--muted); }
+#guideText hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+
 /* the phone keyboard types here; 16px so that iPhone does not zoom the page */
 #phoneInput { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
 #keys { flex: none; display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: -6px; }
@@ -173,6 +198,8 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
   #tabs button[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
   #tabs .gear, #tabs .file { width: 40px; height: 40px; padding: 0; }
   dialog { width: auto; max-width: none; margin: auto 6px 6px; }   /* at the bottom, so that the graph is visible */
+  dialog#guide { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; }
+  #guideText { padding: 0 12px 20px; }
   #settings fieldset { display: grid; grid-template-columns: 1fr 1fr; }
   dialog label { font-size: 15px; gap: 8px; }
   .grip { width: 26px; height: 40px; padding: 9.5px 6px; }
