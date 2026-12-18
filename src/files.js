@@ -1,7 +1,7 @@
-// Збереження: урок (.b2s або готова сторінка HTML) і картинка графіка (PNG, SVG).
-// Файл .b2s — це текст JSON: формули, сталі, масштаб.
+// Saving: a lesson (.b2s or a ready HTML page) and a picture of the graph (PNG, SVG).
+// A .b2s file is JSON text: formulas, constants, scale.
 const LESSON_FORMAT = 1;
-const LESSON_TAG = ['<script type="application/json" id="lesson">', '</' + 'script>'];   // див. index.html
+const LESSON_TAG = ['<script type="application/json" id="lesson">', '</' + 'script>'];   // see index.html
 
 function currentLesson() {
   return {
@@ -15,7 +15,7 @@ function currentLesson() {
 }
 
 class LessonError extends Error {}
-// Текст файла .b2s або сторінки HTML, збереженої цією програмою (навіть старішою версією)
+// The text of a .b2s file or of an HTML page saved by this program (even by an older version)
 function readLesson(text) {
   let json = text;
   const start = text.indexOf(LESSON_TAG[0]);
@@ -28,7 +28,7 @@ function readLesson(text) {
   try { lesson = JSON.parse(json); } catch { throw new LessonError(t('notLesson')); }
   if (lesson?.format !== 'b2s' || !Array.isArray(lesson.rows)) throw new LessonError(t('notLesson'));
   if (lesson.version > LESSON_FORMAT) throw new LessonError(t('newer'));
-  // файл могли зіпсувати чи виправити руками: беремо лише те, що має сенс, і перевіряємо до того, як щось стерти
+  // the file may have been damaged or edited by hand: take only what makes sense, and check before erasing anything
   lesson.rows = lesson.rows.filter(r => r && typeof r === 'object' && typeof r.formula === 'string');
   if (!lesson.constants || typeof lesson.constants !== 'object') lesson.constants = {};
   return lesson;
@@ -49,14 +49,14 @@ function showLesson(lesson) {
     if (usedConstants.has(name) && Number.isFinite(value)) sliders[name].set(value);
   }
   const { x, y, half } = lesson.view || {};
-  // ті самі межі, що й під час масштабування мишкою
+  // the same limits as when zooming with the mouse
   const limit = (value, low, high) => Math.min(high, Math.max(low, value));
   if ([x, y, half].every(Number.isFinite) && half > 0) Object.assign(plot, { cx: limit(x, -1e9, 1e9), cy: limit(y, -1e9, 1e9), half: limit(half, 1e-3, 1e9) });
   plot.draw();
   remember();
 }
 
-// Що вже збережено: щоб попередити, коли відкриття іншого файла зітре роботу. Масштаб не рахуємо
+// What is already saved: to warn when opening another file would erase the work. The scale does not count
 const work = () => { const { rows, constants } = currentLesson(); return JSON.stringify({ rows, constants }); };
 let savedWork = null;
 const remember = () => { savedWork = work(); };
@@ -75,8 +75,8 @@ async function openFile(file) {
   }
 }
 
-// ---------- запис ----------
-// ANDROID є лише в застосунку: там файл записує сама система, бо завантажень, як у браузері, немає
+// ---------- writing ----------
+// ANDROID exists only in the app: there the system writes the file, because there are no downloads as in a browser
 const ANDROID = window.AndroidApp;
 async function download(content, extension, type) {
   const name = $('fileName').value.trim().replace(/[\\/:*?"<>|]/g, '_') || t('defaultName');
@@ -90,7 +90,7 @@ async function download(content, extension, type) {
   fileMessage(t('downloaded', link.download));
   return true;
 }
-let androidSaved;   // відповідь системи: true — записано
+let androidSaved;   // the system's answer: true — written
 async function saveOnAndroid(name, blob) {
   const base64 = await new Promise(done => {
     const reader = new FileReader();
@@ -107,7 +107,7 @@ async function saveLesson() {
   if (await download(lessonText() + '\n', '.b2s', 'application/octet-stream')) remember();
 }
 
-// Копія самої програми, у яку вкладено урок
+// A copy of the program itself, with the lesson inside
 function lessonPage() {
   const from = PAGE.indexOf(LESSON_TAG[0]) + LESSON_TAG[0].length, to = PAGE.indexOf(LESSON_TAG[1], from);
   return PAGE.slice(0, from) + lessonText().replace(/</g, '\\u003c') + PAGE.slice(to);
@@ -119,28 +119,28 @@ async function savePage() {
 function savePicture(kind) {
   const transparent = $('transparent').checked;
   if (kind === 'svg') download(plot.svg(transparent), '.svg', 'image/svg+xml');
-  else plot.png(transparent).then(blob => blob ? download(blob, '.png') : fileMessage(t('notSaved')));   // картинка не вийшла — так і кажемо
+  else plot.png(transparent).then(blob => blob ? download(blob, '.png') : fileMessage(t('notSaved')));   // the picture failed — say so
 }
 
-// ---------- вікно «Файл» ----------
+// ---------- the «File» window ----------
 let fileMessageTimer;
 function fileMessage(text) {
-  if (!$('files').open) return flash(text);   // файл перетягнули на сторінку
+  if (!$('files').open) return flash(text);   // a file was dropped onto the page
   $('fileMessage').textContent = text;
   clearTimeout(fileMessageTimer);
   fileMessageTimer = setTimeout(() => { $('fileMessage').textContent = ''; }, 6000);
 }
 for (const b of document.querySelectorAll('.file')) b.onclick = () => { $('fileMessage').textContent = ''; $('files').showModal(); };
 $('open').onclick = () => $('picker').click();
-// на телефоні фільтр не ставимо: там незнайомі файли .b2s не можна було б вибрати
+// no filter on a phone: unknown .b2s files could not be chosen there
 if (!matchMedia('(pointer: coarse)').matches) $('picker').accept = '.b2s,.html';
 $('picker').onchange = () => { openFile($('picker').files[0]); $('picker').value = ''; };
 $('saveLesson').onclick = saveLesson;
 $('savePage').onclick = savePage;
 $('savePng').onclick = () => savePicture('png');
 $('saveSvg').onclick = () => savePicture('svg');
-$('fileName').onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };   // інакше вікно закриється
-// файл можна просто перетягнути на сторінку
+$('fileName').onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };   // otherwise the window closes
+// a file can simply be dropped onto the page
 window.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
 window.addEventListener('drop', e => {
   if (!e.dataTransfer.files.length) return;
@@ -148,36 +148,36 @@ window.addEventListener('drop', e => {
   openFile(e.dataTransfer.files[0]);
 });
 
-// ---------- лише в застосунку Android ----------
-// Кнопка «назад»: закриває вікно, потім ховає кнопки; false — можна виходити
+// ---------- only in the Android app ----------
+// The «back» button: closes the window, then hides the buttons; false — the app may exit
 function androidBack() {
   const dialog = document.querySelector('dialog[open]');
   if (dialog) { dialog.close(); return true; }
   if ($('keys').offsetHeight && $('keysToggle').offsetWidth) { showKeys(false); return true; }
   return false;
 }
-// Система може закрити згорнутий застосунок, щоб звільнити пам'ять: запам'ятовуємо роботу й повертаємо її
+// The system may close a minimised app to free memory: we remember the work and bring it back
 function startAndroid() {
   const unfinished = localStorage.getItem('b2sg-unfinished');
   const keep = () => localStorage.setItem('b2sg-unfinished', lessonText());
   document.addEventListener('visibilitychange', keep);
-  setInterval(keep, 2000);   // при зміні теми система перезапускає вікно без попередження
+  setInterval(keep, 2000);   // when the theme changes, the system restarts the window without warning
   if (ANDROID.restoring() && unfinished) { showLesson(readLesson(unfinished)); savedWork = null; }
   ANDROID.ready();
 }
 
-// Автозбереження в браузері: закрили вкладку чи браузер — наступного разу формули повернуться.
-// У сторінки зі збереженим уроком — своє місце, щоб її правки не змішувалися з основною програмою.
+// Autosave in the browser: the tab or browser was closed — next time the formulas come back.
+// A page with a saved lesson has its own place, so its edits do not mix with the main program.
 function startAutosave() {
   const embedded = $('lesson').textContent.trim();
   const key = 'b2sg-autosave' + (embedded ? '-' + hashText(embedded) : '');
   let stored = null;
-  try { stored = JSON.parse(localStorage.getItem(key)); } catch { /* нічого немає або зіпсовано */ }
+  try { stored = JSON.parse(localStorage.getItem(key)); } catch { /* nothing there or damaged */ }
   if (stored?.lesson) {
     try {
       const before = work();
       showLesson(readLesson(stored.lesson));
-      if (!stored.saved) savedWork = null;   // відкриття іншого файла знову попередить
+      if (!stored.saved) savedWork = null;   // opening another file will warn again
       if (work() !== before) flash(t('restored'));
     } catch (e) {
       if (!(e instanceof LessonError)) throw e;
@@ -188,7 +188,7 @@ function startAutosave() {
     const state = JSON.stringify({ lesson: lessonText(), saved: work() === savedWork });
     if (state === last) return;
     last = state;
-    try { localStorage.setItem(key, state); } catch { /* сховище повне або заборонене — без автозбереження */ }
+    try { localStorage.setItem(key, state); } catch { /* storage is full or forbidden — no autosave */ }
   };
   document.addEventListener('visibilitychange', keep);
   window.addEventListener('pagehide', keep);

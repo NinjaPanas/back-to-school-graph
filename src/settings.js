@@ -1,12 +1,12 @@
-// Налаштування і тема. Виконується ще до появи сторінки, щоб вона не блимала світлим.
-const CHOICES = { axes: ['top', 'bottom'], points: ['show', 'hide'], theme: ['system', 'light', 'dark'], lang: ['uk', 'en'], grid: ['fine', 'coarse'] };   // перше — за замовчуванням
+// Settings and theme. Runs before the page appears, so that it does not flash light.
+const CHOICES = { axes: ['top', 'bottom'], points: ['show', 'hide'], theme: ['system', 'light', 'dark'], lang: ['uk', 'en'], grid: ['fine', 'coarse'] };   // the first one is the default
 const settings = Object.fromEntries(Object.entries(CHOICES).map(([name, options]) => [name, options[0]]));
-// мова: українська, якщо вона (або російська) є серед мов телефону чи комп'ютера, інакше англійська
+// language: Ukrainian if it (or Russian) is among the phone's or computer's languages, otherwise English
 settings.lang = navigator.languages.some(l => /^(uk|ru|be)\b/i.test(l)) ? 'uk' : 'en';
-try {   // браузер може не дозволити зберігати — тоді просто починаємо зі звичайних
+try {   // the browser may forbid saving — then we just start with the defaults
   const saved = JSON.parse(localStorage.getItem('b2sg-settings')) || {};
   for (const name in CHOICES) if (CHOICES[name].includes(saved[name])) settings[name] = saved[name];
-} catch { /* без збережених налаштувань */ }
+} catch { /* without saved settings */ }
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function applySettings() {
@@ -17,7 +17,7 @@ function applySettings() {
 }
 function changeSetting(name, value) {
   settings[name] = value;
-  try { localStorage.setItem('b2sg-settings', JSON.stringify(settings)); } catch { /* діє до закриття сторінки */ }
+  try { localStorage.setItem('b2sg-settings', JSON.stringify(settings)); } catch { /* works until the page is closed */ }
   applySettings();
 }
 systemDark.addEventListener('change', applySettings);

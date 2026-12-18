@@ -1,12 +1,12 @@
-"""Збирає застосунок Android: ту саму сторінку в оболонці. Спершу сам збирає HTML.
+"""Builds the Android app: the same page inside a shell. First it builds the HTML itself.
 
-Потрібні Java 17 (java, javac і keytool — у PATH) та Android SDK: platforms/android-36 і build-tools 36.0.0
-(можна й новіші — візьмуться найновіші, що є). Де лежить SDK, скрипт шукає так: змінна ANDROID_HOME,
-потім ANDROID_SDK_ROOT, потім звичні місця — D:/Android, папка Android Studio (Windows: %LOCALAPPDATA%/Android/Sdk,
+Needs Java 17 (java, javac and keytool on PATH) and the Android SDK: platforms/android-36 and build-tools 36.0.0
+(newer ones work too — the newest available are taken). The script looks for the SDK like this: the ANDROID_HOME variable,
+then ANDROID_SDK_ROOT, then the usual places — D:/Android, the Android Studio folder (Windows: %LOCALAPPDATA%/Android/Sdk,
 Linux: ~/Android/Sdk, macOS: ~/Library/Android/sdk).
-Ключ підпису — android/key.jks, пароль — android/key.txt. Загубиш їх — нова версія не встановиться поверх старої.
+Signing key — android/key.jks, password — android/key.txt. Lose them and a new version will not install over the old one.
 
-Запуск:  python build_apk.py
+Run:  python build_apk.py
 """
 import os
 import secrets
@@ -25,24 +25,24 @@ def find_sdk():
     for place in places:
         if place and (Path(place).expanduser() / "build-tools").is_dir():
             return Path(place).expanduser()
-    sys.exit("Не знайдено Android SDK. Вкажи, де він, у змінній ANDROID_HOME.")
+    sys.exit("Android SDK not found. Say where it is in the ANDROID_HOME variable.")
 
 
 def newest(folder, wanted):
-    """Потрібна версія, а якщо її немає — найновіша з тих, що є (за номерами: 36.0.0 новіша за 9.0.0)."""
+    """The wanted version, or if it is missing, the newest of those present (by numbers: 36.0.0 is newer than 9.0.0)."""
     if (folder / wanted).is_dir():
         return folder / wanted
     numbers = lambda p: [int(n) if n.isdigit() else 0 for n in p.name.replace("-", ".").split(".")]
     found = sorted((p for p in folder.iterdir() if p.is_dir()), key=numbers)
     if not found:
-        sys.exit(f"У {folder} нічого немає: постав {wanted} через Android SDK Manager.")
+        sys.exit(f"Nothing in {folder}: install {wanted} with the Android SDK Manager.")
     return found[-1]
 
 
 SDK = find_sdk()
 TOOLS = newest(SDK / "build-tools", "36.0.0")
 PLATFORM = newest(SDK / "platforms", "android-36") / "android.jar"
-EXE = ".exe" if os.name == "nt" else ""   # aapt2 і zipalign на Windows — .exe, на Linux і macOS — без нього
+EXE = ".exe" if os.name == "nt" else ""   # aapt2 and zipalign are .exe on Windows, without it on Linux and macOS
 ANDROID = build.ROOT / "android"
 WORK = ANDROID / "build"
 KEY, PASSWORD = ANDROID / "key.jks", ANDROID / "key.txt"

@@ -1,5 +1,5 @@
-// Замість canvas: ті самі команди малювання, але виходить векторна картинка SVG.
-// Тут лише те, чим користується Plot.
+// Instead of canvas: the same drawing commands, but the result is a vector SVG picture.
+// Only what Plot uses is here.
 class SvgContext {
   constructor() { this.parts = []; this.d = ''; }
   static n(v) { return String(Math.round(v * 100) / 100); }
@@ -7,7 +7,7 @@ class SvgContext {
   moveTo(x, y) { this.d += `M${SvgContext.n(x)} ${SvgContext.n(y)}`; }
   lineTo(x, y) { this.d += `${this.d ? 'L' : 'M'}${SvgContext.n(x)} ${SvgContext.n(y)}`; }
   closePath() { this.d += 'Z'; }
-  arc(x, y, r) {   // лише повне коло
+  arc(x, y, r) {   // only a full circle
     const { n } = SvgContext;
     this.d += `M${n(x - r)} ${n(y)}A${r} ${r} 0 1 1 ${n(x + r)} ${n(y)}A${r} ${r} 0 1 1 ${n(x - r)} ${n(y)}Z`;
   }
@@ -27,7 +27,7 @@ class SvgContext {
   text(text, x, y, paint) {
     const { n } = SvgContext, [, italic, size, family] = this.font.match(/^(italic )?(\d+)px (.*)$/);
     const anchor = { left: 'start', center: 'middle', right: 'end' }[this.textAlign];
-    const drop = { top: 0.82, middle: 0.35, bottom: -0.22 }[this.textBaseline] * size;   // Word не знає dominant-baseline
+    const drop = { top: 0.82, middle: 0.35, bottom: -0.22 }[this.textBaseline] * size;   // Word does not know dominant-baseline
     const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     this.parts.push(`<text x="${n(x)}" y="${n(y + drop)}" font-family="${family}" font-size="${size}"${italic ? ' font-style="italic"' : ''} text-anchor="${anchor}" ${paint}>${safe}</text>`);
   }

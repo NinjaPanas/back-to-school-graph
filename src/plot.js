@@ -1,15 +1,15 @@
-// Малює сітку, осі та криві на canvas. Масштаб по X і Y завжди однаковий.
+// Draws the grid, the axes and the curves on a canvas. The X and Y scales are always the same.
 class Plot {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.curves = [];
     this.points = [];
-    this.pointer = null;   // де мишка або останній дотик — там показуємо координати
-    this.cache = null;     // готові криві й точки: рух мишки лише перемальовує підпис
-    this.held = false;     // тягнуть бігунок — точки шукаємо, коли відпустять
-    this.quietAt = 0;      // до цього часу крутять коліщатко
-    this.styles = getComputedStyle(canvas);   // кольори беремо зі style.css
+    this.pointer = null;   // where the mouse or the last touch is — the coordinates are shown there
+    this.cache = null;     // ready curves and points: a mouse move only redraws the label
+    this.held = false;     // a slider is being dragged — points are searched for when it is released
+    this.quietAt = 0;      // until this time the wheel is being turned
+    this.styles = getComputedStyle(canvas);   // the colours come from style.css
     window.addEventListener('settings', () => this.draw());
     this.reset();
     this.bindMouse();
@@ -18,13 +18,13 @@ class Plot {
 
   color(name) { return this.colors ? this.colors[name] : this.styles.getPropertyValue(name).trim(); }
 
-  // half — скільки одиниць від центра до ближчого краю
+  // half — how many units from the centre to the nearest edge
   reset() { this.cx = 0; this.cy = 0; this.half = 10; this.draw(); }
 
   zoom(factor, px, py) {
     const before = px === undefined ? null : [this.toX(px), this.toY(py)];
     this.half = Math.min(1e9, Math.max(1e-3, this.half * factor));
-    if (before) {   // точка під мишкою лишається на місці
+    if (before) {   // the point under the mouse stays in place
       this.measure();
       this.cx += before[0] - this.toX(px);
       this.cy += before[1] - this.toY(py);
@@ -48,10 +48,10 @@ class Plot {
       e.preventDefault();
       this.quietAt = performance.now() + 250;
       clearTimeout(this.quietTimer);
-      this.quietTimer = setTimeout(() => this.draw(), 260);   // зупинились — шукаємо точки
+      this.quietTimer = setTimeout(() => this.draw(), 260);   // stopped — search for points
       this.zoom(Math.exp(Math.sign(e.deltaY) * 0.15), e.offsetX, e.offsetY);
     }, { passive: false });
-    // один палець або мишка — рухаємо, два пальці — рухаємо й змінюємо масштаб
+    // one finger or the mouse — move; two fingers — move and zoom
     const touches = this.touches = new Map();
     const where = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const grip = () => {
@@ -59,7 +59,7 @@ class Plot {
       return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, size: Math.hypot(a[0] - b[0], a[1] - b[1]) };
     };
     c.addEventListener('pointerdown', e => { touches.set(e.pointerId, where(e)); c.setPointerCapture(e.pointerId); });
-    const point = e => {   // пальцем важче влучити, ніж мишкою
+    const point = e => {   // a finger is harder to aim than a mouse
       const [x, y] = where(e);
       this.pointer = { x, y, reach: e.pointerType === 'mouse' ? 14 : 30 };
       this.draw();
@@ -80,7 +80,7 @@ class Plot {
     });
     for (const type of ['pointerup', 'pointercancel']) c.addEventListener(type, e => {
       touches.delete(e.pointerId);
-      if (!touches.size) this.draw();   // відпустили — шукаємо точки
+      if (!touches.size) this.draw();   // released — search for points
     });
   }
 
@@ -100,7 +100,7 @@ class Plot {
     this.paint();
   }
 
-  // Те саме, що зараз на екрані, але на іншому полотні й завжди світлими кольорами: картинка піде в зошит чи документ
+  // The same as on the screen now, but on another canvas and always in light colours: the picture goes into an exercise book or a document
   paintOn(ctx, transparent) {
     const root = document.documentElement, { theme } = root.dataset, before = [this.ctx, this.pointer];
     root.dataset.theme = 'light';
@@ -119,27 +119,27 @@ class Plot {
   }
   png(transparent) {
     this.measure();
-    const canvas = document.createElement('canvas'), zoom = 2400 / Math.max(this.w, this.h);   // вистачить і для друку
+    const canvas = document.createElement('canvas'), zoom = 2400 / Math.max(this.w, this.h);   // enough for printing too
     canvas.width = Math.round(this.w * zoom);
     canvas.height = Math.round(this.h * zoom);
     const ctx = canvas.getContext('2d');
     ctx.scale(zoom, zoom);
     const background = this.paintOn(ctx, transparent);
-    ctx.globalCompositeOperation = 'destination-over';   // тло — під уже намальованим
+    ctx.globalCompositeOperation = 'destination-over';   // the background goes under what is already drawn
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, this.w, this.h);
     return new Promise(done => canvas.toBlob(done, 'image/png'));
   }
 
-  // Графік рухають (палець, мишка, бігунок, коліщатко): точок не шукаємо — це найдовше
+  // The graph is being moved (finger, mouse, slider, wheel): we do not search for points — that takes longest
   get busy() { return this.held || this.touches.size > 0 || performance.now() < this.quietAt; }
 
-  // full — шукати точки навіть під час руху (картинка у файл)
+  // full — search for points even while moving (a picture for a file)
   paint(full = false) {
     this.drawGrid();
     const axesOnTop = settings.axes === 'top';
     if (!axesOnTop) this.drawAxes();
-    // криві будуємо заново, лише коли змінилися формули, сталі, масштаб чи розмір
+    // curves are rebuilt only when the formulas, constants, scale or size have changed
     const view = [this.cx, this.cy, this.scale, this.w, this.h].join();
     if (!this.cache || this.cache.curves !== this.curves || this.cache.view !== view) {
       this.cache = { curves: this.curves, view, traced: this.curves.map(c => ({ ...c, ...this.trace(c) })), points: null };
@@ -152,11 +152,11 @@ class Plot {
     this.drawPoints();
   }
 
-  // x і y через кожні пів пікселя
+  // x and y every half pixel
   gridX() { return Array.from({ length: Math.floor(this.w * 2) + 1 }, (_, i) => this.toX(i / 2)); }
   gridY() { return Array.from({ length: Math.floor(this.h * 2) + 1 }, (_, i) => this.toY(this.h - i / 2)); }
 
-  // Шматки кривої для малювання; види кривих — див. curvesOf
+  // Pieces of a curve for drawing; for the kinds of curves see curvesOf
   trace({ f, xOnly, F }) {
     if (f) return { pieces: this.segments(f) };
     if (F) return { pieces: contour((px, py) => F(this.toX(px), this.toY(py)), this.w, this.h) };
@@ -174,7 +174,7 @@ class Plot {
     }));
     const points = findPoints(list, this.gridX(), this.gridY(), 1 / this.scale)
       .filter(p => this.py(p.y) >= 0 && this.py(p.y) <= this.h);
-    return points.length > 200 ? [] : points;   // суцільна каша з точок нічого не пояснить
+    return points.length > 200 ? [] : points;   // a solid mess of points would explain nothing
   }
 
   drawPoints() {
@@ -202,24 +202,24 @@ class Plot {
       if (Math.abs(v - shown) > 1e-7 / Math.max(1, this.scale / 100)) exact = false;
       return formatNumber(shown || 0, { maximumFractionDigits: 12 });
     };
-    const pair = `(${number(p.x)}${english() ? ',' : ';'} ${number(p.y)})`;   // англійською кома не плутається з десятковою
+    const pair = `(${number(p.x)}${english() ? ',' : ';'} ${number(p.y)})`;   // in English the comma is not confused with the decimal one
     const label = `${p.touch ? t('touch') + ' ' : ''}${exact ? '' : '≈ '}${pair}`;
     ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const width = ctx.measureText(label).width + 16, height = 28;
     const x = Math.min(this.w - width - 4, Math.max(4, this.px(p.x) + 12));
     const above = this.py(p.y) - height - 10, y = above > 4 ? above : this.py(p.y) + 12;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, width, height, 6); else ctx.rect(x, y, width, height);   // старі Safari
+    if (ctx.roundRect) ctx.roundRect(x, y, width, height, 6); else ctx.rect(x, y, width, height);   // old Safari
     ctx.fillStyle = this.color('--surface'); ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = this.color(p.touch ? '--touch' : '--axis'); ctx.stroke();
     ctx.fillStyle = this.color('--text'); ctx.fillText(label, x + 8, y + height / 2 + 1);
   }
 
-  // Сітка й підписи — «круглі» числа (1, 2 чи 5, помножене на степінь десяти). Підписи — якомога частіше,
-  // але щоб цифри не налазили одна на одну (дробові, як 0,5, — лише коли їм просторо), і завжди на лініях сітки.
-  // Клітинка — частка кроку підписів (1, 1/2 чи 1/5), розміром 12–80 пікселів, ближче до 22.
+  // The grid and labels are «round» numbers (1, 2 or 5 times a power of ten). Labels as often as possible,
+  // but so that the digits do not overlap (fractional ones, like 0.5, only when there is room), and always on grid lines.
+  // A cell is a fraction of the label step (1, 1/2 or 1/5), 12–80 pixels in size, close to 22.
   steps() {
-    if (settings.grid === 'coarse') {   // як до 0.3.16: клітинка не менше 45 пікселів, підпис на кожній лінії
+    if (settings.grid === 'coarse') {   // as before 0.3.16: a cell of at least 45 pixels, a label on every line
       const raw = 45 / this.scale, p = Math.pow(10, Math.floor(Math.log10(raw)));
       const step = p * [1, 2, 5, 10].find(m => m * p >= raw);
       return { grid: step, label: step };
@@ -261,7 +261,7 @@ class Plot {
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   }
 
-  // Опорні лінії — ті, біля яких стоять цифри: трохи товщі й темніші (коли між ними є дрібніші)
+  // Major lines — the ones with digits next to them: a bit thicker and darker (when there are finer ones between them)
   drawGrid() {
     const { ctx, w, h } = this, { grid: step, label } = this.steps(), { i0, i1, j0, j1 } = this.gridRange(step);
     const every = Math.round(label / step);
@@ -273,7 +273,7 @@ class Plot {
     }
   }
 
-  // Осі, стрілки й цифри: поверх кривих чи під ними — вирішують налаштування
+  // Axes, arrows and digits: over the curves or under them — as the settings say
   drawAxes() {
     const { ctx, w, h } = this, step = this.gridStep(), { i0, i1, j0, j1 } = this.gridRange(step);
     const every = Math.round(this.labelStep() / step), label = this.labeler(step);
@@ -317,13 +317,13 @@ class Plot {
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; text('y', Math.min(w - 20, axisX + 9), 4);
   }
 
-  // Ділить криву на неперервні шматки: список масивів точок [px, py]
+  // Splits a curve into continuous pieces: a list of arrays of points [px, py]
   segments(f) {
     const at = px => { const y = f(this.toX(px)); return Number.isFinite(y) ? this.py(y) : NaN; };
     const pieces = [];
     let piece = [];
     const close = () => { if (piece.length) pieces.push(piece); piece = []; };
-    // край області визначення: між точкою, де функція є, і точкою, де її немає
+    // the edge of the domain: between a point where the function exists and a point where it does not
     const edge = (good, bad) => {
       for (let n = 0; n < 45; n++) { const m = (good + bad) / 2; if (Number.isNaN(at(m))) bad = m; else good = m; }
       return [good, at(good)];
@@ -350,7 +350,7 @@ class Plot {
     return pieces;
   }
 
-  // Розрив чи просто дуже крута лінія? Ділимо відрізок навпіл: у крутої лінії різниця зникає, у розриву — ні.
+  // A discontinuity or just a very steep line? Halve the segment: for a steep line the difference vanishes, for a discontinuity it does not.
   findGap(at, a, ya, b, yb) {
     const start = Math.abs(yb - ya);
     for (let n = 0; n < 40; n++) {
@@ -372,7 +372,7 @@ class Plot {
       for (let i = 1; i < points.length; i++) {
         const [xa, ya] = points[i - 1], [xb, yb] = points[i];
         if ((ya < top && yb < top) || (ya > bottom && yb > bottom)) { pen = null; continue; }
-        // обрізаємо за межами екрана, щоб canvas не отримував мільйони пікселів
+        // clip outside the screen so that the canvas does not get millions of pixels
         const clip = (x, y) => {
           const edge = y < top ? top : y > bottom ? bottom : null;
           return edge === null ? [x, y] : [xa + (xb - xa) * (edge - ya) / (yb - ya), edge];

@@ -1,12 +1,12 @@
-"""Збирає програму з файлів src в один HTML, що працює без інтернету.
+"""Builds the program from the src files into one HTML file that works without the internet.
 
-Запуск:  python build.py
+Run:  python build.py
 """
 import base64
 import re
 from pathlib import Path
 
-NAME, SHORT, VERSION = "Back to School Graph", "B2SG", "0.3.19"
+NAME, SHORT, VERSION = "Back to School Graph", "B2SG", "0.3.20"
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
@@ -31,7 +31,7 @@ def fonts():
 
 def build():
     licence = "/* MathLive\n" + read(MATHLIVE / "LICENSE.txt") + "*/\n"
-    # шрифти формул — від KaTeX (MIT)
+    # formula fonts — from KaTeX (MIT)
     katex = "/* KaTeX fonts\n" + read(MATHLIVE / "fonts" / "LICENSE-KaTeX.txt") + "*/\n"
     logo = base64.b64encode(read(SRC / "logo.svg").encode()).decode()
     parts = {
@@ -52,7 +52,7 @@ def build():
         "APP": script(read(SRC / "app.js")),
     }
     page = re.sub(r"/\*(" + "|".join(parts) + r")\*/", lambda m: parts[m[1]], read(SRC / "index.html"))
-    out = ROOT / f"{SHORT}.{VERSION}.html"   # версія в імені, щоб не сплутати стару копію з новою
+    out = ROOT / f"{SHORT}.{VERSION}.html"   # the version in the name, so an old copy is not confused with a new one
     out.write_text(page, encoding="utf-8", newline="\n")
     print(f"{out}  {out.stat().st_size / 1e6:.1f} MB")
 

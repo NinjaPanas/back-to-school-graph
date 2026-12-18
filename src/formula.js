@@ -1,23 +1,23 @@
-// Читає формулу (LaTeX від MathLive) і робить з неї функцію (x, v) => число.
-// v — значення сталих: {a: 1, k: 2, ...}. Тут немає нічого про екран.
-const CONSTANTS = ['a', 'b', 'c', 'd', 'k', 'l', 'm', 'n', 'p', 'q', 'r'];   // ті, що мають кнопки
-// Сталою може бути будь-яка латинська літера, крім x та y (e — це число 2,718…)
+// Reads a formula (LaTeX from MathLive) and turns it into a function (x, v) => number.
+// v — the values of the constants: {a: 1, k: 2, ...}. Nothing here is about the screen.
+const CONSTANTS = ['a', 'b', 'c', 'd', 'k', 'l', 'm', 'n', 'p', 'q', 'r'];   // the ones that have buttons
+// Any Latin letter can be a constant, except x and y (e is the number 2.718…)
 const isConstant = c => /^[a-z]$/.test(c) && c !== 'x' && c !== 'y' && c !== 'e';
-// Порядок для кнопки «стала» — за абеткою; e, i, o пропускаємо — їх легко сплутати
+// The order for the «constant» button is alphabetical; e, i, o are skipped — they are easy to confuse
 const NEXT_CONSTANTS = [...'abcdfghjklmnpqrstuvwz'];
 
-// Функції. log окремо: у нього є основа.
+// Functions. log is separate: it has a base.
 const FUNCTIONS = {
   '\\sin': Math.sin, '\\cos': Math.cos, '\\ln': Math.log, '\\lg': Math.log10,
   '\\tg': Math.tan, '\\tan': Math.tan,
   '\\ctg': x => Math.cos(x) / Math.sin(x), '\\cot': x => Math.cos(x) / Math.sin(x),
-  // обернені: arcctg — від 0 до π, як у підручнику
+  // inverse ones: arcctg goes from 0 to π, as in the textbook
   '\\arcsin': Math.asin, '\\arccos': Math.acos, '\\arctg': Math.atan, '\\arctan': Math.atan,
   '\\arcctg': x => Math.PI / 2 - Math.atan(x), '\\arccot': x => Math.PI / 2 - Math.atan(x),
 };
-const NUMBERS = { '\\pi': Math.PI, e: Math.E, E: Math.E, '\\exponentialE': Math.E };   // велика E — те саме число (буває при вставці)
+const NUMBERS = { '\\pi': Math.PI, e: Math.E, E: Math.E, '\\exponentialE': Math.E };   // capital E is the same number (happens when pasting)
 const isFunction = s => s === '\\log' || Object.prototype.hasOwnProperty.call(FUNCTIONS, s);
-// Як повернути дію назад: arcsin y = x → y = sin x, але лише там, де x — можливе значення арксинуса
+// How to undo an operation: arcsin y = x → y = sin x, but only where x is a possible value of arcsine
 const between = (t, low, high, f) => t >= low && t <= high ? f(t) : NaN;
 const INVERSE = {
   '\\ln': Math.exp, '\\lg': t => Math.pow(10, t),
@@ -33,34 +33,34 @@ INVERSE['\\arccot'] = INVERSE['\\arcctg'];
 const validBase = b => b > 0 && b !== 1;
 
 class FormulaError extends Error {}
-const INCOMPLETE = 'incomplete';   // FormulaError несе ключ напису (i18n.js)
+const INCOMPLETE = 'incomplete';   // FormulaError carries the key of a message (i18n.js)
 
 function tokenize(latex) {
   const clean = latex
     .replace(/\{,\}/g, ',')
-    .replace(/\\m?left\s*(\||\\[lr]?vert(?![a-zA-Z]))/g, '\\lvert ')     // модуль: ліва і права риски
+    .replace(/\\m?left\s*(\||\\[lr]?vert(?![a-zA-Z]))/g, '\\lvert ')     // absolute value: the left and right bars
     .replace(/\\m?right\s*(\||\\[lr]?vert(?![a-zA-Z]))/g, '\\rvert ')
-    .replace(/\\operatorname\{(?:\\mathrm\{)?(arc[a-z]+)\}?\}/g, '\\$1')   // arccot у MathLive — лише так
+    .replace(/\\operatorname\{(?:\\mathrm\{)?(arc[a-z]+)\}?\}/g, '\\$1')   // this is the only way MathLive writes arccot
     .replace(/\\(left|right|mleft|mright|displaystyle|textstyle|bigl|bigr)(?![a-zA-Z])/g, '')
     .replace(/\\[,;:! ]/g, '')
     .replace(/−/g, '-');
   return clean.match(/\\[a-zA-Z]+|\\.|[^\s]/g) || [];
 }
 
-// Дії. Кожна повертає функцію (x, v) => число; значення y лежить у v.y. hasY — чи є всередині y.
-// Якщо y стоїть один раз і дію можна повернути назад, у функції є ще solve:
-// solve(x, v, t) — усі y, при яких вираз дорівнює t (кількість завжди однакова, зайві — NaN).
-// Так рівняння y^2 = x перетворюється на дві гілки: √x і −√x.
+// Operations. Each returns a function (x, v) => number; the value of y is in v.y. hasY — whether y is inside.
+// If y appears once and the operation can be undone, the function also has solve:
+// solve(x, v, t) — all y for which the expression equals t (always the same count, the extra ones are NaN).
+// This is how the equation y^2 = x turns into two branches: √x and −√x.
 function node(f, operands, solve) {
   const withY = operands.filter(o => o.hasY);
   f.hasY = withY.length > 0;
   if (withY.length === 1 && withY[0].solve) f.solve = solve[operands.indexOf(withY[0])];
   return f;
 }
-// Множники: добуток дорівнює нулю, коли нулю дорівнює хоч один із них. Степінь і корінь — нуль разом з основою.
-// Кожен множник — {f, guard, also}: f — що прирівнюємо до нуля; guard — з чого його взято (√(x+2) для x+2):
-// де guard не існує, там немає і всього добутку, тож лінії інших множників там обриваються.
-// also — умова для власної лінії: x²−1 у дробі (x²−1)/y — лише там, де y ≠ 0.
+// Factors: a product is zero when at least one of them is zero. A power and a root are zero together with their base.
+// Each factor is {f, guard, also}: f — what is set to zero; guard — where it came from (√(x+2) for x+2):
+// where guard does not exist, neither does the whole product, so the lines of the other factors break off there.
+// also — a condition for the factor's own line: x²−1 in the fraction (x²−1)/y — only where y ≠ 0.
 const factorsOf = (f, v) => f.factors ? f.factors(v) : [{ f, guard: f }];
 const withFactors = (f, factors) => { f.factors = factors; return f; };
 const basePart = (f, a, degree) => withFactors(f, v => {
@@ -74,8 +74,8 @@ const subtract = (a, b) => node((x, v) => a(x, v) - b(x, v), [a, b],
 const negate = a => withFactors(node((x, v) => -a(x, v), [a], [(x, v, t) => a.solve(x, v, -t)]), v => factorsOf(a, v));
 const multiply = (a, b) => withFactors(node((x, v) => a(x, v) * b(x, v), [a, b],
   [(x, v, t) => a.solve(x, v, t / b(x, v)), (x, v, t) => b.solve(x, v, t / a(x, v))]), v => [...factorsOf(a, v), ...factorsOf(b, v)]);
-// Дріб дорівнює нулю, коли нулю дорівнює чисельник, а знаменник — ні. Розкладаємо, лише коли в знаменнику є y:
-// дроби з одним x і так малюються правильно (вертикальні прямі)
+// A fraction is zero when its numerator is zero and its denominator is not. We split it only when y is in the denominator:
+// fractions with x alone are drawn correctly anyway (vertical lines)
 const divide = (a, b) => {
   const f = node((x, v) => a(x, v) / b(x, v), [a, b],
     [(x, v, t) => a.solve(x, v, b(x, v) === 0 ? NaN : t * b(x, v)), (x, v, t) => b.solve(x, v, a(x, v) / t)]);
@@ -103,15 +103,15 @@ function root(value, degree) {
   return Math.pow(value, 1 / degree);
 }
 
-// Рівняння цілком. Повертає null для порожнього рядка (або самого «y =»), інакше {left, right, constants, bases}:
-// left і right — функції (x, v); bases — сталі, що стоять основою логарифма. Помилка — FormulaError.
+// The whole equation. Returns null for an empty row (or just «y =»), otherwise {left, right, constants, bases}:
+// left and right — functions (x, v); bases — constants that stand as a logarithm base. An error — FormulaError.
 const isBlank = latex => /^\s*(y\s*=)?\s*$/.test(latex);
 function compileEquation(latex) {
   if (isBlank(latex)) return null;
   const parts = latex.split('=');
   if (parts.length > 2) throw new FormulaError('oneEquals');
   const sides = parts.map(compileFormula);
-  if (sides.length === 1) {   // без знака = вважаємо, що це y = …
+  if (sides.length === 1) {   // without an = sign we take it as y = …
     if (sides[0].f.hasY) throw new FormulaError('addEquals');
     sides.unshift(compileFormula('y'));
   }
@@ -121,9 +121,9 @@ function compileEquation(latex) {
   };
 }
 
-// Що саме малювати при цих значеннях сталих. Список кривих:
-// {f} — y = f(x); {xOnly} — прямі x = …, де xOnly(x) = 0; {F} — усі точки, де F(x, y) = 0.
-// part — номер множника: (y − x)(y + x) = 0 — це дві окремі лінії, і їхні перетини шукаємо, як у двох рівнянь.
+// What exactly to draw for these values of the constants. A list of curves:
+// {f} — y = f(x); {xOnly} — lines x = …, where xOnly(x) = 0; {F} — all points where F(x, y) = 0.
+// part — the factor number: (y − x)(y + x) = 0 is two separate lines, and their crossings are found as for two equations.
 function curvesOf({ left, right }, values) {
   for (const [a, b] of [[left, right], [right, left]]) {
     if (b.hasY || [-2.1, 0, 0.37, 1.7].some(x => b(x, values) !== 0)) continue;
@@ -135,7 +135,7 @@ function curvesOf({ left, right }, values) {
   return equationCurves(left, right, values);
 }
 
-// Лінії одного множника. Там, де інші множники не існують (√x при x < 0), немає і всього добутку
+// The lines of one factor. Where the other factors do not exist (√x for x < 0), the whole product does not exist either
 function factorCurves({ f: factor, also }, others, values) {
   const v = { ...values };
   const exists = (x, y) => {
@@ -163,7 +163,7 @@ function equationCurves(left, right, values) {
   return branches ? branches.map(f => ({ f })) : [{ F }];
 }
 
-// Одна частина рівняння: {f, constants, bases}
+// One side of the equation: {f, constants, bases}
 function compileFormula(latex) {
   const t = tokenize(latex);
   const used = new Set(), bases = new Set();
@@ -214,7 +214,7 @@ function compileFormula(latex) {
     return raise(base, argument());
   }
 
-  // {вираз} або один символ: MathLive пише \frac12 і x^2 без дужок
+  // {expression} or a single character: MathLive writes \frac12 and x^2 without braces
   function argument() {
     if (t[i] === '{') return group('}');
     if (isDigit(t[i])) { const n = Number(t[i++]); return () => n; }
@@ -231,7 +231,7 @@ function compileFormula(latex) {
   }
 
   // sin(x), sin 2x, sin^2 x, log_a(x)
-  // sin^{-1}(x) — арксинус, як на калькуляторі; (sin x)^{-1} і sin(x)^{-1} — це 1/sin x
+  // sin^{-1}(x) is arcsine, as on a calculator; (sin x)^{-1} and sin(x)^{-1} are 1/sin x
   function functionCall() {
     let name = t[i++];
     let exponent = null, base = () => 10;
@@ -309,7 +309,7 @@ function compileFormula(latex) {
     for (; isDigit(t[i]) || t[i] === '.' || t[i] === ','; i++) text += t[i] === ',' ? '.' : t[i];
     const n = Number(text);
     if (!Number.isFinite(n)) throw new FormulaError('badNumber');
-    // мішане число: 2 1/2 — це 2,5, а не 2 · 1/2
+    // a mixed number: 2 1/2 is 2.5, not 2 · 1/2
     const mixed = /^\d+$/.test(text) &&
       t.slice(i).join('').match(/^\\[dt]?frac(?:(\d)|\{(\d+)\})(?:(\d)|\{(\d+)\})/);
     if (mixed) {
