@@ -324,6 +324,35 @@ Then set the sliders: **a = 0.6** (the height of the waves), **k = 6** (how many
 
 The same trick works for any curve and any region: `y = sin(x) + 0·√(4 − x² − y²)` is a sine only inside the circle of radius 2. To draw only **outside** the heart, swap the two parts under the root: `√((x² + y² − 1)³ − x²y³)`.
 
+### A sine fitted into a heart: beats
+
+<p align="center"><img src="img/en/ex-heart-beat.png" width="300" alt="A sine wave that runs from the bottom edge of the heart to the top edge"></p>
+
+Here the sine is not cut — it stretches and shrinks with the heart and touches both edges in every wave.
+In physics this is called **beats**: a fast wave inside a slow "envelope", y = A(x)·sin(kx). The wave swings
+between +A(x) and −A(x).
+
+For this we need a heart whose top and bottom are written as y = …:
+
+```
+y = cbrt(x^2) + sqrt(1 - x^2)
+```
+```
+y = cbrt(x^2) - sqrt(1 - x^2)
+```
+
+The middle of this heart is ∛(x²), and half of its height is √(1 − x²). So the sine inside it is
+
+```
+y = cbrt(x^2) + sqrt(1 - x^2) sin(kx)
+```
+
+- **√(1 − x²)** is the envelope: the height of the waves follows the heart;
+- **∛(x²)** lifts the waves to the middle of the heart;
+- the slider **k** is how many waves (the picture has k = 30).
+
+Or open the ready lesson: [heart-beat.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-beat.b2s), or choose it in **File** → **Examples…**.
+
 ---
 
 ## 9. When a formula turns red
@@ -355,7 +384,7 @@ The **File** button (💾 on a phone):
 
 <p align="center"><img src="img/en/phone-file.png" width="340" alt="The File window"></p>
 
-- **Examples…** — ready lessons to open and play with: a heart with a sine inside, a smiley, a line, a parabola,
+- **Examples…** — ready lessons to open and play with: a heart with a sine inside, a sine fitted into a heart, a smiley, a line, a parabola,
   a sine wave, a hyperbola, a circle and a diamond with sliders, slanted lines sin x = cos y, squares,
   a rose, the lemniscate, the folium of Descartes.
 - **Name** — the file will be called this.

@@ -128,6 +128,9 @@ function savePicture(kind) {
 const EXAMPLES = {
   heartSine: [{ a: 0.6, k: 6 }, [0, 0.1, 1.5],
     ['\\left(x^2+y^2-1\\right)^3=x^2y^3', 1], ['y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}', 0]],
+  heartBeat: [{ k: 30 }, [0, 0.4, 1.4],
+    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}', 1], ['y=\\sqrt[3]{x^2}-\\sqrt{1-x^2}', 1],
+    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}\\sin\\left(kx\\right)', 0]],
   smile: [{ a: 1 }, [0, 0, 5],
     ['x^2+y^2=16', 3], ['\\left(x+2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0],
     ['\\left(x-2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0], ['y=a\\left(\\frac{x^2}{4}-1\\right)-1+0\\cdot\\sqrt{4-x^2}', 1]],
