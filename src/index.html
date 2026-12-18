@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<!--
+  /*NAME*/ — графіки функцій · function graphs
+  Copyright (C) 2026 Viktor Zhukov (NinjaPanas) · https://github.com/NinjaPanas
+  Written together with Claude (Anthropic).
+
+  This program is free software: you can redistribute it and/or modify it under the terms of the
+  GNU General Public License as published by the Free Software Foundation, either version 3 of the
+  License, or (at your option) any later version. This program is distributed in the hope that it
+  will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+  FITNESS FOR A PARTICULAR PURPOSE. See <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+  Inside: MathLive (MIT, Arno Gourdol) and KaTeX fonts (MIT, Khan Academy) — their notices are below.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>/*NAME*/</title>
+<meta name="theme-color" content="#f3f5f8">
+<script type="application/json" id="lesson"></script>
+<script>/*SETTINGS*/</script>
+<link rel="icon" type="image/svg+xml" href="/*LOGO*/">
+<style>/*FONTS*/</style>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+  <section id="panel" data-tab="formulas" data-keys="shown">
+    <div id="brand"><img src="/*LOGO*/" alt=""><b id="brandName" data-t-title="about">/*NAME*/</b> <span data-t="subtitle">Графіки функцій</span> <span class="version"></span><button class="file" data-t-title="fileTitle" data-t-label="file"><span class="long" data-t="file">Файл</span><svg class="short" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-6h8v6"/></svg></button><button class="gear" data-t-title="settings" data-t-label="settings">⚙︎</button></div>
+    <div id="tabs">
+      <button id="tabFormulas" aria-pressed="true" data-t-title="tabFormulas" data-t-label="tabFormulas"><span class="long" data-t="tabFormulas">Формули</span><span class="short"><i>f</i>(<i>x</i>)</span></button>
+      <button id="tabSliders" aria-pressed="false"><span class="long">Бігунки</span><svg class="short" viewBox="0 0 22 20" width="24" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6h18M2 14h18"/><circle cx="14" cy="6" r="2.6" fill="currentColor"/><circle cx="7" cy="14" r="2.6" fill="currentColor"/></svg></button>
+      <button id="keysToggle" aria-pressed="true" data-t-title="keysToggleTitle" data-t-label="keysToggle"><svg viewBox="0 0 24 20" width="26" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="3" width="21" height="14" rx="2.5"/><path d="M5.5 7h.01M9.8 7h.01M14.2 7h.01M18.5 7h.01M5.5 10.2h.01M9.8 10.2h.01M14.2 10.2h.01M18.5 10.2h.01M8 13.6h8"/></svg></button>
+      <button class="file" data-t-title="fileTitle" data-t-label="file"><span class="long" data-t="file">Файл</span><svg class="short" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-6h8v6"/></svg></button><button class="gear" data-t-title="settings" data-t-label="settings">⚙︎</button>
+    </div>
+    <div id="rows"></div>
+    <input id="phoneInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" data-t-label="phoneInput">
+    <div id="keys" data-page="123"></div>
+    <div id="message" role="status"></div>
+    <div id="side">
+      <h2 data-t="constants">Сталі</h2>
+      <p id="noSliders" data-t="noSliders">Додай у формулу букву, наприклад a або k, і тут з’явиться її бігунок.</p>
+      <div id="sliders"></div>
+    </div>
+  </section>
+  <div id="graph">
+    <canvas id="plot" data-t-label="plot"></canvas>
+    <div id="view">
+      <button id="points" aria-pressed="true" data-t-title="pointsTitle" data-t-label="pointsLabel"><span class="long" data-t="points">Точки</span><span class="short">◉</span></button>
+      <button id="axes" aria-pressed="true" data-t-title="axesTitle" data-t-label="axesLabel"><span class="long" data-t="axes">Осі</span><svg class="short" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19V2M3.5 4.5 6 2l2.5 2.5M1 14h17M15.5 11.5 18 14l-2.5 2.5"/></svg></button>
+      <button id="zoomIn" data-t-title="zoomIn" data-t-label="zoomIn">+</button>
+      <button id="zoomOut" data-t-title="zoomOut" data-t-label="zoomOut">−</button>
+      <button id="home" data-t-title="homeTitle" data-t-label="home"><span class="long" data-t="home">Повернути як було</span><span class="short">↺</span></button>
+    </div>
+  </div>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <h2 id="settingsTitle"><span data-t="settings">Налаштування</span> <span class="version"></span></h2>
+    <div id="graphSettings">
+      <label><input type="checkbox" role="switch" name="axes"> <span data-t="axesSetting">Осі та цифри поверх графіків</span></label>
+      <label><input type="checkbox" role="switch" name="points"> <span data-t="pointsSetting">Точки перетину й дотику</span></label>
+    </div>
+    <fieldset>
+      <legend data-t="grid">Сітка</legend>
+      <label><input type="radio" name="grid" value="fine"> <span data-t="gridFine">Дрібна</span></label>
+      <label><input type="radio" name="grid" value="coarse"> <span data-t="gridCoarse">Крупна</span></label>
+    </fieldset>
+    <fieldset>
+      <legend data-t="theme">Тема</legend>
+      <label><input type="radio" name="theme" value="system"> <span data-t="themeSystem">Як у системі</span></label>
+      <label><input type="radio" name="theme" value="light"> <span data-t="themeLight">Світла</span></label>
+      <label><input type="radio" name="theme" value="dark"> <span data-t="themeDark">Темна</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Мова · Language</legend>
+      <label><input type="radio" name="lang" value="uk"> Українська</label>
+      <label><input type="radio" name="lang" value="en"> English</label>
+    </fieldset>
+    <p id="about">
+      <b>/*NAME*/</b> <span class="version"></span><br>
+      <span data-t="author">Автор</span>: <a href="https://github.com/NinjaPanas" target="_blank" rel="noopener">NinjaPanas</a> ·
+      <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a><br>
+      <span data-t="madeWith">Написано разом із Claude (Anthropic)</span>
+    </p>
+    <button class="done" data-t="done">Готово</button>
+  </form>
+</dialog>
+<dialog id="files" aria-labelledby="filesTitle">
+  <form method="dialog">
+    <h2 id="filesTitle" data-t="file">Файл</h2>
+    <button type="button" id="open" class="wide" data-t="open">Відкрити…</button>
+    <label class="name"><span data-t="name">Назва</span> <input type="text" id="fileName" value="графік" autocomplete="off" spellcheck="false"></label>
+    <fieldset>
+      <legend data-t="saveLesson">Зберегти урок</legend>
+      <button type="button" id="saveLesson" class="wide"><b>.b2s</b> <span data-t="b2sNote">малий файл для програми</span></button>
+      <button type="button" id="savePage" class="wide"><b>HTML</b> <span data-t="htmlNote">сторінка, відкриється сама</span></button>
+    </fieldset>
+    <fieldset>
+      <legend data-t="savePicture">Зберегти картинку графіка</legend>
+      <label><input type="checkbox" role="switch" id="transparent"> <span data-t="transparent">Прозорий фон</span></label>
+      <button type="button" id="savePng" class="wide"><b>PNG</b> <span data-t="pngNote">звичайна картинка</span></button>
+      <button type="button" id="saveSvg" class="wide"><b>SVG</b> <span data-t="svgNote">векторна, завжди чітка</span></button>
+    </fieldset>
+    <div class="foot">
+      <div id="fileMessage" role="status"></div>
+      <button class="done" data-t="done">Готово</button>
+    </div>
+  </form>
+  <input type="file" id="picker" hidden>
+</dialog>
+<script>/*MATHLIVE*/</script>
+<script>const APP_VERSION = '/*VERSION*/', APP_NAME = '/*NAME*/';</script>
+<script>/*I18N*/</script>
+<script>/*FORMULA*/</script>
+<script>/*IMPLICIT*/</script>
+<script>/*POINTS*/</script>
+<script>/*SVG*/</script>
+<script>/*PLOT*/</script>
+<script>
+// Уся сторінка, поки її ще ніхто не змінив: з неї робимо HTML з уроком
+const PAGE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+/*APP*/
+/*FILES*/
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# Вебсторінки проєкту (GitHub Pages):
+#   /      — інструкція з папки docs (Markdown → HTML через Jekyll);
+#   /app/  — сама програма: файл B2SG.<версія>.html з останнього випуску (Releases).
+# Запускається, коли змінюється docs, коли виходить новий випуск, і вручну (вкладка Actions → Run workflow).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/workflows/pages.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Guide (docs → HTML)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+      - name: Program from the latest release → /app/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "${{ github.repository }}" --pattern 'B2SG.*.html' --dir release
+          sudo mkdir -p _site/app
+          sudo cp release/B2SG.*.html _site/app/index.html
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

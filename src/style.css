@@ -1,0 +1,246 @@
+/* Кольори в одному місці. Яка тема — вирішує settings.js */
+:root {
+  color-scheme: light;
+  --selected: #bcd3f5; --selected-text: #000;
+  --page: #f3f5f8; --surface: #fff; --text: #1d2530; --muted: #5b6675; --border: #cdd4dd;
+  --accent: #1f5fbf; --fill: #1f5fbf; --on-fill: #fff; --hover: #e8eef7; --warning: #8a5a00; --error: #c62828;
+  --const: #fff6df; --const-border: #e3cd92;
+  --grid: #dfe4ea; --grid-major: #c4ccd6; --axis: #39424e; --touch: #e8001c;
+  --curve-0: #1f5fbf; --curve-1: #d1342f; --curve-2: #1f8a4c; --curve-3: #8a3fb0; --curve-4: #d97706; --curve-5: #0e8a94;
+  --curve-6: #c2185b; --curve-7: #8d5a2b; --curve-8: #5f7d1a; --curve-9: #222222;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --selected: #2c6bd0; --selected-text: #fff;
+  --page: #12161c; --surface: #1c222a; --text: #e8ecf1; --muted: #9ba7b6; --border: #3b4653;
+  --accent: #7db1ff; --fill: #2c6bd0; --hover: #2a3542; --warning: #f0c25e; --error: #ff6b6b;
+  --const: #39311c; --const-border: #6e5c2b;
+  --grid: #2d3640; --grid-major: #3e4955; --axis: #b4bfcc; --touch: #ff3b3b;
+  --curve-0: #6ea8ff; --curve-1: #ff7b72; --curve-2: #56c77f; --curve-3: #cf9bf0; --curve-4: #f5a742; --curve-5: #3cc7d1;
+  --curve-6: #f48fb1; --curve-7: #d2a679; --curve-8: #b0cf6e; --curve-9: #eeeeee;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; background: var(--page); color: var(--text); font: 16px system-ui, "Segoe UI", sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+#tabs, .pages, .short { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ліворуч панель з формулами, праворуч квадратний графік на всю висоту */
+main { height: 100%; display: grid; grid-template-columns: minmax(0, 640px) min(100vh - 24px, 100vw - 440px); justify-content: center; align-items: center; gap: 16px; padding: 12px 16px; }
+#brand { flex: none; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+#brand img { width: 36px; height: 36px; }
+#brand b { color: var(--text); font-size: 16px; }
+
+.gear { flex: none; width: 36px; height: 36px; padding: 0; background: none; border: 1px solid transparent; border-radius: 6px; color: var(--muted); font-size: 22px; line-height: 1; }
+.gear:hover { background: var(--hover); color: var(--text); }
+#brand .file { margin-left: auto; }
+.file { flex: none; height: 36px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+.file:hover, .wide:hover { background: var(--hover); }
+dialog { width: 340px; margin: 56px auto auto max(16px, calc(50vw - 420px)); padding: 0; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .35); }
+dialog::backdrop { background: none; }   /* графік видно, поки вибираєш */
+dialog form { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+dialog h2 { margin: 0; font-size: 18px; }
+dialog .version { color: var(--muted); font-size: 13px; font-weight: normal; }
+dialog fieldset { margin: 0; padding: 0; border: 0; }
+dialog legend { padding: 0 0 4px; color: var(--muted); font-size: 14px; }
+dialog label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+dialog input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+dialog [role=switch] { flex: none; appearance: none; width: 40px; height: 22px; border-radius: 11px; background: var(--muted); cursor: pointer; transition: background .15s; }
+dialog [role=switch]::before { content: ''; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
+dialog [role=switch]:checked { background: var(--fill); }
+dialog [role=switch]:checked::before { transform: translateX(18px); }
+dialog fieldset { display: flex; flex-direction: column; gap: 6px; }
+dialog .name { gap: 10px; }
+dialog [type=text] { flex: 1; width: auto; min-width: 0; height: 38px; padding: 0 10px; background: var(--page); border: 1px solid var(--border); border-radius: 6px; }
+dialog .foot { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 0 12px; margin-bottom: -12px; background: var(--surface); }
+.wide { min-height: 40px; padding: 4px 12px; text-align: left; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.wide b { display: inline-block; min-width: 54px; font-size: 16px; }
+#open { font-size: 16px; text-align: center; }
+#fileMessage { min-height: 18px; color: var(--warning); font-size: 14px; overflow-wrap: anywhere; }
+dialog .done { height: 40px; background: var(--fill); color: var(--on-fill); border: 0; border-radius: 8px; }
+
+#panel { align-self: stretch; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+#graph { position: relative; aspect-ratio: 1; }
+#plot { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%205V27M5%2016H27%27%20stroke%3D%27%23fff%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M16%205V27M5%2016H27%27%20stroke%3D%27%231d2530%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 16 16, crosshair; touch-action: none; }
+/* свої курсори: темні з білою обводкою, видно на будь-якому тлі */
+#plot:active { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%204V28M4%2016H28M12%208L16%204L20%208M12%2024L16%2028L20%2024M8%2012L4%2016L8%2020M24%2012L28%2016L24%2020%27%20stroke%3D%27%23fff%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M16%204V28M4%2016H28M12%208L16%204L20%208M12%2024L16%2028L20%2024M8%2012L4%2016L8%2020M24%2012L28%2016L24%2020%27%20stroke%3D%27%231d2530%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 16 16, move; }
+#view { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+#view button { height: 34px; min-width: 34px; padding: 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+
+#view [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+
+#rows { position: relative; flex: none; max-height: 42vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.row { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.row.active { border-color: var(--accent); }
+.grip { flex: none; width: 20px; height: 34px; margin: 0 -6px 0 -4px; border: 0; border-radius: 4px; cursor: grab; touch-action: none;
+  background: radial-gradient(circle, var(--muted) 1.6px, transparent 2px) center / 7px 7px content-box; padding: 6.5px 3px; }
+.grip:hover { background-color: var(--hover); }
+.row.dragged { position: relative; z-index: 1; border-color: var(--accent); box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+.dragged .grip { cursor: grabbing; }
+.eye { flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 3px solid var(--c); background: var(--c); }
+.hidden .eye { background: var(--surface); }
+.eye { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#palette { position: fixed; z-index: 20; display: grid; grid-template-columns: repeat(5, 36px); gap: 6px; padding: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+#palette[hidden], #editMenu[hidden] { display: none; }
+#brandName { cursor: pointer; }
+#about { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+#about b { color: var(--text); }
+#about a { color: var(--accent); }
+#editMenu { position: fixed; z-index: 20; display: flex; flex-wrap: wrap; max-width: calc(100vw - 8px); box-sizing: border-box; padding: 2px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+#editMenu button { padding: 10px 9px; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; white-space: nowrap; }
+#palette button { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 3px solid var(--surface); background: var(--c); outline: 2px solid transparent; }
+#palette button[aria-pressed=true] { outline-color: var(--text); }
+.hidden math-field { opacity: .45; }
+math-field { flex: 1; min-width: 0; font-size: 24px; border: 0; background: transparent; outline: none; color: var(--text); --contains-highlight-color: var(--text); --contains-highlight-background-color: transparent; --caret-color: var(--accent); }
+math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
+.hint { flex: none; max-width: 40%; color: var(--warning); font-size: 14px; }
+.row.bad { border-color: var(--error); }
+.row.bad math-field { color: var(--error); }
+.remove { flex: none; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 22px; }
+
+/* сюди пише клавіатура телефону; 16px — щоб iPhone не наближав сторінку */
+#phoneInput { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
+#keys { flex: none; display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: -6px; }
+.group { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+#keys .break { flex-basis: 100%; height: 0; }   /* перенос рядка між групами кнопок */
+.key { min-width: 32px; height: 38px; padding: 0 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 18px; white-space: nowrap; }
+.key:hover, #view button:hover, .zero:hover { background: var(--hover); }
+.key em, .slider em { font: italic 20px Georgia, serif; }
+.key.const { background: var(--const); border-color: var(--const-border); }
+@media (min-width: 601px) and (min-height: 501px) { .key.phone { display: none; } }
+.key.new { font-size: 15px; }
+.key.arc { font-size: 16px; }
+.key.arc[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+#keys.arc .key.trig { font-size: 14px; }
+.key.new .short { font: italic 20px Georgia, serif; }
+.key.main, .key.main:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+.sq { display: inline-block; width: 11px; height: 11px; border: 1.5px dashed var(--accent); border-radius: 2px; }
+sup { font-size: 12px; line-height: 0; vertical-align: 8px; }
+sub { font-size: 12px; line-height: 0; vertical-align: -5px; }
+sup .sq, sub .sq { width: 8px; height: 8px; }
+.deg { margin-right: -5px; }
+.rad { display: inline-block; margin-left: -1px; border-top: 1.5px solid currentColor; padding: 0 2px; line-height: 18px; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; vertical-align: middle; }
+.frac b { width: 18px; height: 1.5px; background: currentColor; }
+#message { flex: none; min-height: 20px; color: var(--warning); font-size: 14px; }
+
+#side { flex: 1 1 0; min-height: 110px; overflow-y: auto; }
+#side h2 { margin: 0 0 8px; font-size: 16px; }
+#noSliders { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+#sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.slider { padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.head { display: flex; align-items: center; gap: 8px; }
+.slider em { font-size: 24px; }
+.value { background: var(--page); flex: 1; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; font-variant-numeric: tabular-nums; }
+.zero { width: 34px; height: 34px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.slider input[type=range] { display: block; width: 100%; margin: 10px 0 2px; accent-color: var(--accent); }
+.scale { display: grid; grid-template-columns: 1fr 1fr 1fr; color: var(--muted); font-size: 12px; }
+.scale :nth-child(2) { text-align: center; }
+.scale :nth-child(3) { text-align: right; }
+
+@media (max-width: 800px) {   /* вузький планшет: графік зверху, панель під ним */
+  body, main { height: auto; }
+  main { display: flex; flex-direction: column; align-items: stretch; }
+  #graph { order: -1; }
+  #rows { max-height: none; }
+  #side { flex: none; }
+  .group { flex-wrap: wrap; }
+}
+
+/* Телефон: графік завжди на екрані, під ним вкладки «Формули» і «Бігунки», кнопки сіткою внизу */
+@media (max-width: 600px), (max-height: 500px) {
+  body { height: 100vh; height: 100dvh; overflow: hidden; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; }
+  #brand { display: none; }
+  #graph { order: -1; flex: none; aspect-ratio: auto; height: 42%; }
+  /* кнопки стовпчиком праворуч від графіка: нічого не закривають, а графік ближчий до квадрата */
+  #plot { width: calc(100% - 46px); }
+  #view { right: 0; bottom: 0; flex-direction: column; }
+  #view button { width: 40px; height: 40px; padding: 0; }
+  .long { display: none; }
+  .short { display: inline; font-size: 20px; }
+  svg.short { display: block; margin: auto; }
+
+  #panel { flex: 1 1 0; min-width: 0; gap: 6px; }
+  #tabs { flex: none; display: flex; align-items: center; gap: 6px; }
+  #tabs button:not(.gear, .file) { flex: 1; height: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  #tabs button[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+  #tabs .gear, #tabs .file { width: 40px; height: 40px; padding: 0; }
+  dialog { width: auto; max-width: none; margin: auto 6px 6px; }   /* знизу, щоб графік було видно */
+  #settings fieldset { display: grid; grid-template-columns: 1fr 1fr; }
+  dialog label { font-size: 15px; gap: 8px; }
+  .grip { width: 26px; height: 40px; padding: 9.5px 6px; }
+  #tabs button { white-space: nowrap; }
+  #tabs #keysToggle { flex: none; width: 40px; padding: 0; }
+  #keysToggle svg { display: block; margin: auto; }
+  /* вкладки на телефоні — словами (боком — значками, див. нижче) */
+  #tabFormulas .long, #tabSliders .long { display: inline; }
+  #tabFormulas .short, #tabSliders .short { display: none; }
+  #tabFormulas .short { font: 16px Georgia, serif; white-space: nowrap; }
+  /* осі й точки на телефоні вмикають кнопки біля графіка */
+  #graphSettings { display: none; }
+  @media (max-width: 350px) { #tabs button:not(.gear) { font-size: 14px; padding: 0 2px; } }
+  #panel:not([data-keys=shown]) #keys { display: none; }
+  /* відкрито клавіатуру телефону: місця зовсім мало, кнопки графіка ховаємо */
+  main:has(#panel[data-keys=phone]) #view { display: none; }
+  main:has(#panel[data-keys=phone]) #plot { width: 100%; }
+  /* кнопки сховано: формули займають скільки треба, решта — графіку */
+  @media (max-width: 600px) {
+    main:has(#panel[data-tab=formulas]:not([data-keys=shown])) #graph { flex: 1 1 0; height: auto; }
+    main:has(#panel[data-tab=formulas]:not([data-keys=shown])) #panel { flex: none; }
+    #panel:not([data-keys=shown]) #rows { flex: none; max-height: 34vh; }
+  }
+  #panel[data-tab=sliders] #rows, #panel[data-tab=sliders] #keys { display: none; }
+  #panel[data-tab=formulas] #side { display: none; }
+  #side { flex: 1 1 0; min-height: 0; }
+  #side h2 { display: none; }
+  #sliders { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .slider input[type=range] { height: 32px; margin: 4px 0 0; }
+  .value, .zero { height: 40px; }
+  .zero { width: 44px; }
+
+  #rows { flex: 1 1 0; min-height: 0; max-height: none; }
+  .row { gap: 6px; padding: 0 8px; }
+  .hint { display: none; }
+  /* помилка у формулі: червоний «!», дотик до нього показує, що не так */
+  .row.bad .hint { display: grid; place-items: center; width: 24px; height: 24px; max-width: none; border-radius: 50%;
+    background: var(--error); font-size: 0; cursor: pointer; }
+  .row.bad .hint::after { content: '!'; color: #fff; font: bold 15px system-ui, sans-serif; }
+  .remove { height: 40px; }
+  #message:empty { display: none; }
+  #message { position: fixed; left: 6px; right: 6px; top: 6px; padding: 8px 12px; background: var(--const); border: 1px solid var(--const-border); border-radius: 8px; }
+
+  #keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 44px; gap: 4px; margin-bottom: 0; }
+  .group { display: contents; }
+  #keys .break { display: none; }
+  .key { order: var(--order); min-width: 0; height: auto; padding: 0; }
+  .key[data-page=sin] { font-size: 16px; }
+  #keys[data-page="123"] .key[data-page]:not([data-page="123"]),
+  #keys[data-page=abc] .key[data-page]:not([data-page=abc]),
+  #keys[data-page=sin] .key[data-page]:not([data-page=sin]),
+  #keys[data-page="123"] .key[data-to="123"],
+  #keys[data-page=abc] .key[data-to=abc],
+  #keys[data-page=sin] .key[data-to=sin] { display: none; }
+  .pages { grid-row: 4; grid-column: 5 / 9; display: flex; gap: 4px; }
+  .pages .key { flex: 1; background: var(--hover); font-size: 16px; }
+}
+/* телефон боком: панель ліворуч, графік праворуч */
+@media (max-height: 500px) and (min-width: 601px) {
+  main { flex-direction: row; }
+  #graph { order: 0; height: 100%; width: min(100vh + 34px, 54vw); }
+  #keys { grid-auto-rows: 36px; }
+  /* вкладки й кнопки — стовпчиком між формулами і графіком, як кнопки графіка з того боку: формулам лишається більше рядків */
+  #panel { position: relative; padding-right: 46px; }
+  #tabs { position: absolute; top: 0; right: 0; flex-direction: column; gap: 6px; }
+  #tabs button:not(.gear, .file), #tabs .gear, #tabs .file { flex: none; width: 40px; height: 40px; padding: 0; }
+  #tabFormulas .long, #tabSliders .long { display: none; }
+  #tabFormulas .short { display: inline; }
+  #tabSliders svg.short { display: block; margin: auto; }
+  dialog { width: min(48vw, 360px); margin: auto auto 6px 6px; max-height: calc(100vh - 12px); }
+  dialog form { gap: 6px; padding: 10px 14px; }
+  dialog label { min-height: 28px; }
+}
