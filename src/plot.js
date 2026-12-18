@@ -58,7 +58,13 @@ class Plot {
       const [a, b = a] = [...touches.values()];
       return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, size: Math.hypot(a[0] - b[0], a[1] - b[1]) };
     };
-    c.addEventListener('pointerdown', e => { touches.set(e.pointerId, where(e)); c.setPointerCapture(e.pointerId); });
+    // in the full-screen Android app a swipe from the edge of the screen brings out the system bars: it must not move the graph
+    const fromEdge = e => window.AndroidApp && Math.min(e.clientX, e.clientY, innerWidth - e.clientX, innerHeight - e.clientY) < 16;
+    c.addEventListener('pointerdown', e => {
+      if (fromEdge(e)) return;
+      touches.set(e.pointerId, where(e));
+      c.setPointerCapture(e.pointerId);
+    });
     const point = e => {   // a finger is harder to aim than a mouse
       const [x, y] = where(e);
       this.pointer = { x, y, reach: e.pointerType === 'mouse' ? 14 : 30 };

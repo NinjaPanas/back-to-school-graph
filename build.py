@@ -6,7 +6,7 @@ import base64
 import re
 from pathlib import Path
 
-NAME, SHORT, VERSION = "Back to School Graph", "B2SG", "0.4.0"
+NAME, SHORT, VERSION = "Back to School Graph", "B2SG", "0.4.2"
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"

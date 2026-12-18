@@ -86,4 +86,8 @@ written together with Claude (Anthropic).
 - Opening an example over existing formulas asks `confirm()`, which stops a headless page: in tests set
   `window.confirm = () => true` first.
 - Square brackets (`\lbrack`, `[`) are ordinary brackets (`tokenize`), except the degree in `\sqrt[3]{…}`.
+- The Android app is full screen (since 0.4.2): `hideBars()` in `MainActivity.java`, again on every window focus;
+  a swipe from the edge shows the bars for a moment. The frame around the WebView keeps the page clear of the camera.
+  Touches that start within 16 px of the screen edge do not move the graph (`fromEdge` in `plot.js`).
+  No setting and no word in the guide: the owner's decision, it is ordinary Android behaviour.
 - Known small issues: Google Play would need targetSdk 35 and edge-to-edge.

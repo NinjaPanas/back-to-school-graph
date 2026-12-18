@@ -4,15 +4,22 @@ import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.view.DisplayCutout;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -64,8 +71,46 @@ public class MainActivity extends Activity {
                 return start(intent, OPEN);
             }
         });
-        setContentView(web);
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(web);
+        if (Build.VERSION.SDK_INT >= 28) {
+            // Without the status bar Android would leave a black strip beside the camera. We take that place
+            // ourselves (it gets the page colour) and keep the page clear of the camera.
+            WindowManager.LayoutParams window = getWindow().getAttributes();
+            window.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(window);
+            frame.setOnApplyWindowInsetsListener((view, insets) -> {
+                DisplayCutout camera = insets.getDisplayCutout();   // only what the system has not already left free
+                if (camera == null) view.setPadding(0, 0, 0, 0);
+                else view.setPadding(camera.getSafeInsetLeft(), camera.getSafeInsetTop(), camera.getSafeInsetRight(), camera.getSafeInsetBottom());
+                return insets;
+            });
+        }
+        setContentView(frame);
+        hideBars();
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Full screen: the status bar and the navigation buttons come out for a moment with a swipe from the edge. */
+    @SuppressWarnings("deprecation")
+    private void hideBars() {
+        View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = decor.getWindowInsetsController();
+            if (bars == null) return;
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.systemBars());
+        } else {
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        }
+    }
+
+    // the file dialog or another app may have brought the bars back
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) hideBars();
     }
 
     private boolean start(Intent intent, int code) {
