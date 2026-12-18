@@ -157,11 +157,12 @@ class Plot {
   gridY() { return Array.from({ length: Math.floor(this.h * 2) + 1 }, (_, i) => this.toY(this.h - i / 2)); }
 
   // Pieces of a curve for drawing; for the kinds of curves see curvesOf
-  trace({ f, xOnly, F }) {
+  trace({ f, xOnly, check, F }) {
     if (f) return { pieces: this.segments(f) };
     if (F) return { pieces: contour((px, py) => F(this.toX(px), this.toY(py)), this.w, this.h) };
     const grid = this.gridX(), zero = () => 0;
-    const xs = commonPoints(xOnly, zero, grid, grid.map(xOnly), grid.map(zero), 1 / this.scale).map(p => p.x);
+    const xs = commonPoints(xOnly, zero, grid, grid.map(xOnly), grid.map(zero), 1 / this.scale).map(p => p.x)
+      .filter(x => !check || check(x));
     return { xs, pieces: xs.map(x => [[this.px(x), 0], [this.px(x), this.h]]) };
   }
 

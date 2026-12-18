@@ -29,7 +29,21 @@ function quadraticBranches(F) {
     if (q === 0) return a === 0 ? [NaN, NaN] : [0, 0];
     return [q / a, c / q];
   };
-  return [x => Math.min(...roots(x)), x => Math.max(...roots(x))];
+  const branches = [x => Math.min(...roots(x)), x => Math.max(...roots(x))];
+  // y = x²y, i.e. (1 − x²)·y = 0: at x = ±1 all the coefficients are 0 and the equation holds for every y —
+  // a vertical line, which no y = f(x) can give. Such x are zeros of a coefficient that is not always 0
+  // (xOnly), where the other coefficients are 0 too (check).
+  const SAMPLES = [-11.3, -2.1, -0.6, 0.37, 1.7, 4.9, 23.1];
+  const k = [0, 1, 2].find(i => SAMPLES.some(x => { const v = coefficients(x)[i]; return v !== 0 && !Number.isNaN(v); }));
+  if (k === undefined) return branches;
+  branches.vertical = {
+    xOnly: x => coefficients(x)[k],
+    check: x => {
+      const here = coefficients(x), near = [x - 1, x + 1].map(coefficients);
+      return here.every((v, i) => Math.abs(v) <= 1e-7 * Math.max(1e-300, ...near.map(c => Math.abs(c[i]) || 0)));
+    },
+  };
+  return branches;
 }
 
 // The curve F = 0 in a rectangle of w × h pixels: a list of segments [[x, y], [x, y]].
