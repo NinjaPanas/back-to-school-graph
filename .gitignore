@@ -12,3 +12,4 @@ B2S_SG.*.html
 android/build/
 
 __pycache__/
+.venv/

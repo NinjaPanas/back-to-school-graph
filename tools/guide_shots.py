@@ -1,7 +1,10 @@
 # Pictures for the guide (docs/img/uk, docs/img/en): opens the built program in Chrome without a window
-# and takes screenshots. Needs Google Chrome and Pillow (pip install pillow). Run python build.py first.
-#   python tools/guide_shots.py docs/img/uk uk        — all pictures in Ukrainian
-#   python tools/guide_shots.py docs/img/en en phone  — only a part: desktop, graphs or phone
+# and takes screenshots. Needs Google Chrome and Pillow, which lives in the project's own .venv:
+#   python -m venv .venv && .venv/Scripts/python -m pip install -r tools/requirements.txt   (once)
+# Run python build.py first, then:
+#   .venv/Scripts/python tools/guide_shots.py docs/img/uk uk        — all pictures in Ukrainian
+#   .venv/Scripts/python tools/guide_shots.py docs/img/en en phone  — only a part: desktop, graphs,
+#                                                    squares or phone; «cut» — the two heart pictures
 import sys,os,time,base64,json,pathlib;D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D)
 sys.stdout.reconfigure(encoding="utf-8")
 from cdp import Page
