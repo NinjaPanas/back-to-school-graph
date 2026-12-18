@@ -19,7 +19,7 @@ const TEXTS = {
     savePicture: 'Зберегти картинку графіка', transparent: 'Прозорий фон',
     pngNote: 'звичайна картинка', svgNote: 'векторна, завжди чітка',
 
-    showCurve: 'Показати або сховати криву. Утримуй — вибрати колір', curveColor: 'Колір кривої', restored: 'Повернуто формули з минулого разу', tooDeep: 'Забагато вкладених дужок', whatsWrong: 'Що не так?', author: 'Автор', guide: 'Інструкція', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/uk.html', madeWith: 'Написано разом із Claude (Anthropic)', about: 'Про програму', cut: 'Вирізати', copy: 'Копіювати', paste: 'Вставити', selectAll: 'Вибрати все',
+    showCurve: 'Показати або сховати криву. Утримуй — вибрати колір', curveColor: 'Колір кривої', restored: 'Повернуто формули з минулого разу', tooDeep: 'Забагато вкладених дужок', whatsWrong: 'Що не так?', author: 'Автор', guide: 'Інструкція', guideBack: '← До графіка', guideOnline: 'Повна версія на сайті', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/uk.html', madeWith: 'Написано разом із Claude (Anthropic)', about: 'Про програму', cut: 'Вирізати', copy: 'Копіювати', paste: 'Вставити', selectAll: 'Вибрати все',
     pasteFailed: 'Телефон не дав вставити. Спробуй кнопку буфера на клавіатурі телефону', copyFailed: 'Не вдалося скопіювати', formula: 'Формула', removeRow: 'Видалити рядок',
     gripTitle: 'Перетягни: верхній рядок малюється поверх нижніх', grip: 'Перетягнути рядок',
     latinOnly: 'Тут потрібні латинські літери', noFreeLetters: 'Вільних букв більше немає',
@@ -73,7 +73,7 @@ const TEXTS = {
     savePicture: 'Save a picture of the graph', transparent: 'Transparent background',
     pngNote: 'ordinary picture', svgNote: 'vector, always sharp',
 
-    showCurve: 'Show or hide the curve. Hold to choose a colour', curveColor: 'Curve colour', restored: 'Your formulas from last time are back', tooDeep: 'Too many nested brackets', whatsWrong: 'What is wrong?', author: 'Author', guide: 'Guide', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/', madeWith: 'Written together with Claude (Anthropic)', about: 'About', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all',
+    showCurve: 'Show or hide the curve. Hold to choose a colour', curveColor: 'Curve colour', restored: 'Your formulas from last time are back', tooDeep: 'Too many nested brackets', whatsWrong: 'What is wrong?', author: 'Author', guide: 'Guide', guideBack: '← Back to the graph', guideOnline: 'Full version on the website', guideUrl: 'https://ninjapanas.github.io/back-to-school-graph/', madeWith: 'Written together with Claude (Anthropic)', about: 'About', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all',
     pasteFailed: 'The phone did not allow pasting. Try the clipboard button on the phone keyboard', copyFailed: 'Could not copy', formula: 'Formula', removeRow: 'Delete the row',
     gripTitle: 'Drag: the top row is drawn above the lower ones', grip: 'Drag the row',
     latinOnly: 'Latin letters are needed here', noFreeLetters: 'No free letters left',
@@ -122,5 +122,6 @@ function translatePage() {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
   for (const e of document.querySelectorAll('[data-t-title]')) e.title = t(e.dataset.tTitle);
   for (const e of document.querySelectorAll('[data-t-label]')) e.setAttribute('aria-label', t(e.dataset.tLabel));
-  document.getElementById('guideLink').href = t('guideUrl');   // the guide in the program's language
+  // the guide on the website, in the program's language (the one inside the program opens instead, see app.js)
+  for (const id of ['guideLink', 'guideOnline']) document.getElementById(id).href = t('guideUrl');
 }

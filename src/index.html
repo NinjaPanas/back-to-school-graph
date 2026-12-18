@@ -113,6 +113,18 @@
   </form>
   <input type="file" id="picker" hidden>
 </dialog>
+<!-- The guide, built from docs/index.md and docs/uk.md (build.py); the one in the program's language is shown -->
+<dialog id="guide" aria-labelledby="guideTitle">
+  <header>
+    <button type="button" id="guideBack" data-t="guideBack">← До графіка</button>
+    <h2 id="guideTitle" data-t="guide">Інструкція</h2>
+    <a id="guideOnline" target="_blank" rel="noopener" data-t="guideOnline">Повна версія на сайті</a>
+  </header>
+  <div id="guideText">
+    <article lang="uk">/*GUIDE_UK*/</article>
+    <article lang="en">/*GUIDE_EN*/</article>
+  </div>
+</dialog>
 <script>/*MATHLIVE*/</script>
 <script>const APP_VERSION = '/*VERSION*/', APP_NAME = '/*NAME*/';</script>
 <script>/*I18N*/</script>

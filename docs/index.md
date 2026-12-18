@@ -1,15 +1,19 @@
 # Back to School Graph — how to use it
 
+<!-- not in the program: from here -->
 <p align="center"><img src="img/logo.svg" width="96" alt="Back to School Graph logo"></p>
 
 **English** · [Українська](uk.md)
+<!-- not in the program: to here -->
 
 Back to School Graph draws graphs of functions: type a formula and the graph appears at once. It works
 offline in a browser on a computer or a phone, and there is also an Android app.
 
+<!-- not in the program: from here -->
 **▶ [Open the program](https://ninjapanas.github.io/back-to-school-graph/app/)** — right in the browser, always the latest version.
 To use it without internet, download the HTML file or the Android app from the
 [latest release](https://github.com/NinjaPanas/back-to-school-graph/releases/latest).
+<!-- not in the program: to here -->
 
 **Contents**
 
@@ -425,8 +429,10 @@ The **File** button (💾 on a phone):
   and the decimal sign is a comma.
 - On a computer there are two more switches: **Axes and numbers above the graphs** and
   **Intersection and tangency points** (the same as the **Axes** and **Points** buttons under the graph).
-- At the bottom: about the program — version, author, licence, and links to this **Guide** (in the program's language)
-  and to the project on **GitHub**.
+- At the bottom: about the program — version, author, licence, and links to this **Guide** and to the project on **GitHub**.
+  The guide opens right in the program, in the program's language, and works without internet (the pictures there are
+  a little smaller). Back to the graph: the **← Back to the graph** button, **Esc** on a computer, or the **Back**
+  button on Android. The link at the top of the guide opens the full version on the website.
 
 ---
 

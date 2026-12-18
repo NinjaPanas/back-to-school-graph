@@ -30,6 +30,7 @@ You need a modern browser: Chrome, Edge, Firefox or Safari (iPhone and iPad: iOS
 
 **A detailed guide with pictures: [docs/index.md](docs/index.md)**
 ([as a web page](https://ninjapanas.github.io/back-to-school-graph/)).
+The same guide is built into the program: ⚙ Settings → **Guide**, works without internet.
 
 ## Building
 
@@ -86,6 +87,7 @@ Inside are [MathLive](https://github.com/arnog/mathlive) (MIT, Arno Gourdol) and
 
 **Докладна інструкція з картинками — [docs/uk.md](docs/uk.md)**
 ([як вебсторінка](https://ninjapanas.github.io/back-to-school-graph/uk.html)).
+Та сама інструкція є й у самій програмі: ⚙ Налаштування → **Інструкція**, працює без інтернету.
 
 ### Як зібрати самому
 
