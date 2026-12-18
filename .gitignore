@@ -1,0 +1,16 @@
+# Ключ підпису Android — ніколи не викладати! Зберігати окремо, з резервною копією.
+# Android signing key — never publish! Keep it separately, with a backup.
+android/key.jks
+android/key.txt
+*.jks
+*.keystore
+
+# Зібрані файли — їх викладаємо в Releases, а не в код
+# Built files go to Releases, not to the source
+B2SG.*.html
+B2S_FG.*.html
+B2S_SG.*.html
+*.apk
+android/build/
+
+__pycache__/
