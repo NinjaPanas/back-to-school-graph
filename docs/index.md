@@ -55,6 +55,9 @@ To use it without internet, download the HTML file or the Android app from the
 
 Turn the phone sideways and the tabs become a column between the formulas and the graph.
 
+**A tablet held upright** looks the same as a phone, only bigger: the graph on top, the formulas and buttons
+below it, and the ⌨ button hides the buttons. Held sideways, a tablet looks like a computer.
+
 ---
 
 ## 2. Typing a formula
