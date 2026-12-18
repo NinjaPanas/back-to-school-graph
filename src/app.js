@@ -764,7 +764,8 @@ function makeSlider(name) {
   input.onchange = commit;
   input.onkeydown = e => { if (e.key === 'Enter') { commit(); input.select(); } };
   input.onfocus = () => input.select();
-  // mouse wheel over a slider or a number: one click — a step of 0.1 (a touchpad sends small steps, so they are added up)
+  // mouse wheel over a slider or a number: one click — a step of 0.1, beyond 10 a step of 1
+  // (a touchpad sends small steps, so they are added up)
   let wheel = 0;
   const turn = e => {
     e.preventDefault();
@@ -772,9 +773,16 @@ function makeSlider(name) {
     const steps = Math.trunc(wheel / 100);
     if (!steps) return;
     wheel -= steps * 100;
-    // from 1.37 upwards — to 1.4, not straight to 1.5
-    const tenths = values[name] * 10, start = steps > 0 ? Math.floor(tenths + 1e-9) : Math.ceil(tenths - 1e-9);
-    set((start + steps) / 10);
+    let v = values[name];
+    for (let n = 0; n < Math.abs(steps); n++) {
+      const up = steps > 0, away = up ? v >= 0 : v <= 0;
+      // from 100 down to 10 by whole numbers, then by tenths; from 9.9 up to 10, then 11, 12…
+      const unit = Math.abs(v) > 10 + 1e-9 || (Math.abs(v) >= 10 - 1e-9 && away) ? 1 : 0.1;
+      // from 1.37 upwards — to 1.4, not straight to 1.5
+      const k = v / unit, start = up ? Math.floor(k + 1e-9) : Math.ceil(k - 1e-9);
+      v = Math.round((start + (up ? 1 : -1)) * unit * 10) / 10;
+    }
+    set(v);
   };
   for (const target of [range, input]) target.addEventListener('wheel', turn, { passive: false });
   zero.onclick = () => set(0);

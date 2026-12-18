@@ -214,7 +214,8 @@ gets a **slider**. Drag it and the graph changes as you watch.
 - **The slider** goes from −10 to 10 in steps of 0.1.
 - **The number box** takes any number, even beyond the slider: 0.25, 100, −3.7.
 - **The 0 button** sets the constant to zero.
-- On a computer the mouse wheel over a slider changes the number by 0.1.
+- On a computer the mouse wheel over a slider changes the number by 0.1, and above 10 (or below −10) by 1:
+  from 100 you get down to 10 in whole steps, then go on in tenths.
 
 On a phone the sliders are on the **Sliders** tab; the number in brackets says how many there are.
 
@@ -300,7 +301,7 @@ Copy these two lines one by one and paste each into its own empty row (Ctrl+V, o
 y = a sin(kx) + 0*sqrt(x^2 y^3 - (x^2 + y^2 - 1)^3)
 ```
 
-Then set the sliders: **a = 0.6** (the height of the waves), **k = 6** (how many waves). Or simply open the ready lesson: [heart-sine.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-sine.b2s) (**File** → **Open…**).
+Then set the sliders: **a = 0.6** (the height of the waves), **k = 6** (how many waves). Or simply open the ready lesson: [heart-sine.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-sine.b2s) (**File** → **Open…**), or choose it in **File** → **Examples…**.
 
 **How it works.** Inside the heart (x² + y² − 1)³ is smaller than x²y³, so the expression under the root x²y³ − (x² + y² − 1)³ is positive; outside it is negative, and a square root of a negative number does not exist. The root is multiplied by 0, so it adds nothing to the sine — but where the root does not exist, the whole formula does not exist either, and the sine is not drawn there. In short, `+ 0·√(…)` works like scissors: the curve stays only where the expression under the root is ≥ 0.
 
@@ -337,6 +338,8 @@ The **File** button (💾 on a phone):
 
 <p align="center"><img src="img/en/phone-file.png" width="340" alt="The File window"></p>
 
+- **Examples…** — ready lessons to open and play with: a heart with a sine inside, a smiley, a line, a parabola,
+  a sine wave, a hyperbola and a circle with sliders, a rose, the lemniscate, the folium of Descartes.
 - **Name** — the file will be called this.
 - **Save the lesson** — all the formulas, constants and the visible part of the graph:
   - **.b2s** — a small file for this program. Open it later with **Open…**;

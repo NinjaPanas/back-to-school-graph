@@ -122,6 +122,42 @@ function savePicture(kind) {
   else plot.png(transparent).then(blob => blob ? download(blob, '.png') : fileMessage(t('notSaved')));   // the picture failed — say so
 }
 
+// ---------- examples ----------
+// Ready lessons in the «Examples…» list: [constants, [x, y, half] of the view, [formula, colour], …].
+// Their names are in i18n.js (ex_ + the key).
+const EXAMPLES = {
+  heartSine: [{ a: 0.6, k: 6 }, [0, 0.1, 1.5],
+    ['\\left(x^2+y^2-1\\right)^3=x^2y^3', 1], ['y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}', 0]],
+  smile: [{ a: 1 }, [0, 0, 5],
+    ['x^2+y^2=16', 3], ['\\left(x+2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0],
+    ['\\left(x-2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0], ['y=a\\left(\\frac{x^2}{4}-1\\right)-1+0\\cdot\\sqrt{4-x^2}', 1]],
+  line: [{ k: 0.5, b: 1 }, [0, 0, 6], ['y=kx+b', 0]],
+  parabola: [{ a: 1, b: 2, c: -3 }, [0, 0, 6], ['y=a\\left(x-b\\right)^2+c', 0]],
+  sine: [{ a: 2, k: 1, b: 0 }, [0, 0, 7], ['y=a\\sin\\left(kx+b\\right)', 0]],
+  hyperbola: [{ k: 4 }, [0, 0, 8], ['y=\\frac{k}{x}', 0]],
+  circle: [{ a: 1, b: 2, r: 3 }, [0, 0, 7], ['\\left(x-a\\right)^2+\\left(y-b\\right)^2=r^2', 0]],
+  rose: [{ a: 3 }, [0, 0, 4], ['\\left(x^2+y^2\\right)^3=4a^2x^2y^2', 1]],
+  lemniscate: [{ a: 2 }, [0, 0, 4], ['\\left(x^2+y^2\\right)^2=2a^2\\left(x^2-y^2\\right)', 0]],
+  folium: [{ a: 1 }, [0, 0, 3], ['x^3+y^3=3axy', 0]],
+};
+for (const name in EXAMPLES) {
+  const option = document.createElement('option');
+  option.value = name;
+  option.dataset.t = 'ex_' + name;
+  option.textContent = t(option.dataset.t);
+  $('examples').append(option);
+}
+$('examples').onchange = () => {
+  const name = $('examples').value;
+  $('examples').value = '';
+  if (!EXAMPLES[name]) return;
+  if (rows.some(r => !r.empty) && work() !== savedWork && !confirm(t('replaceExample'))) return;
+  const [constants, [x, y, half], ...list] = EXAMPLES[name];
+  showLesson({ rows: list.map(([formula, color]) => ({ formula, color, visible: true })), constants, view: { x, y, half } });
+  $('fileName').value = t('ex_' + name);
+  $('files').close();
+};
+
 // ---------- the «File» window ----------
 let fileMessageTimer;
 function fileMessage(text) {
