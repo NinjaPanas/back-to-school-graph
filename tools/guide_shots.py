@@ -108,6 +108,16 @@ if want("graphs"):
         p.js("changeSetting('grid','fine')")
     finally:p.p.terminate()
 
+# ---------- a curve cut by another one: the sine only inside the heart (only on request: «cut») ----------
+if "cut" in ONLY:
+    p=graph_page()
+    try:
+        setf(p,"\\left(x^2+y^2-1\\right)^3=x^2y^3","y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}",
+             consts={"a":0.6,"k":6})
+        p.js("paintRow(rows[0],COLORS[1]);paintRow(rows[1],COLORS[0]);redraw()")   # red heart, blue sine
+        view(p,0,0.1,1.5);shot(p,"ex-heart-sine",square(p),pad=0)
+    finally:p.p.terminate()
+
 # ---------- phone ----------
 if want("phone"):
     p=page(390,800)
