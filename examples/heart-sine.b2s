@@ -1,0 +1,26 @@
+{
+  "format": "b2s",
+  "version": 1,
+  "program": "0.3.20",
+  "rows": [
+    {
+      "formula": "\\left(x^2+y^2-1\\right)^3=x^2y^3",
+      "color": 1,
+      "visible": true
+    },
+    {
+      "formula": "y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}",
+      "color": 0,
+      "visible": true
+    }
+  ],
+  "constants": {
+    "a": 0.6,
+    "k": 6
+  },
+  "view": {
+    "x": 0,
+    "y": 0.1,
+    "half": 1.5
+  }
+}

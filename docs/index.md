@@ -287,6 +287,25 @@ More to try: `y = log₂(x)`, `x = y²`, `y² = x³ − 3x + 2`, `x·y = 1`, `y 
 
 <p align="center"><img src="img/en/ex-log.png" width="300" alt="Graph of y = log₂(x)"></p>
 
+### A curve inside another one: a sine inside the heart
+
+<p align="center"><img src="img/en/ex-heart-sine.png" width="300" alt="A sine wave drawn only inside the heart"></p>
+
+Copy these two lines one by one and paste each into its own empty row (Ctrl+V, or hold your finger on a phone — see section 2). The program turns them into formulas itself:
+
+```
+(x^2 + y^2 - 1)^3 = x^2 y^3
+```
+```
+y = a sin(kx) + 0*sqrt(x^2 y^3 - (x^2 + y^2 - 1)^3)
+```
+
+Then set the sliders: **a = 0.6** (the height of the waves), **k = 6** (how many waves). Or simply open the ready lesson: [heart-sine.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-sine.b2s) (**File** → **Open…**).
+
+**How it works.** Inside the heart (x² + y² − 1)³ is smaller than x²y³, so the expression under the root x²y³ − (x² + y² − 1)³ is positive; outside it is negative, and a square root of a negative number does not exist. The root is multiplied by 0, so it adds nothing to the sine — but where the root does not exist, the whole formula does not exist either, and the sine is not drawn there. In short, `+ 0·√(…)` works like scissors: the curve stays only where the expression under the root is ≥ 0.
+
+The same trick works for any curve and any region: `y = sin(x) + 0·√(4 − x² − y²)` is a sine only inside the circle of radius 2. To draw only **outside** the heart, swap the two parts under the root: `√((x² + y² − 1)³ − x²y³)`.
+
 ---
 
 ## 9. When a formula turns red
