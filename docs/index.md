@@ -24,10 +24,10 @@ To use it without internet, download the HTML file or the Android app from the
 5. [Constants and sliders](#5-constants-and-sliders)
 6. [Moving and zooming the graph](#6-moving-and-zooming-the-graph)
 7. [Special points](#7-special-points)
-8. [Equations, not just y = …](#8-equations-not-just-y--)
-9. [When a formula turns red](#9-when-a-formula-turns-red)
-10. [Saving a lesson and a picture](#10-saving-a-lesson-and-a-picture)
-11. [Settings](#11-settings)
+8. [When a formula turns red](#8-when-a-formula-turns-red)
+9. [Settings](#9-settings)
+10. [File: examples, lessons, pictures](#10-file-examples-lessons-pictures)
+11. [Equations and fun examples](#11-equations-and-fun-examples)
 12. [Good to know](#12-good-to-know)
 
 ---
@@ -87,6 +87,9 @@ denominator, the formula is complete and the graph of y = 1/x has appeared above
 
 > **Empty boxes** are the places you still have to fill: the numerator and denominator of a fraction,
 > an exponent, what goes under a root. Move between them with **←** and **→**.
+
+You can write more than `y = …`: delete `y =` and type any equation with x and y, such as `x² + y² = 9`, which gives a circle.
+Curious equations are collected in [section 11](#11-equations-and-fun-examples).
 
 ### With a computer keyboard
 
@@ -255,7 +258,7 @@ Try these too: `y = a·x²`, `y = (x − p)² + q`, `y = a·sin(k·x)`, `x² + y
 The scale is always the same on x and y, so a circle looks like a circle, not an oval.
 
 **The grid.** The numbers stand on "round" values — 1, 2, 5, 10, 20… The slightly thicker lines are the
-ones with numbers. A coarser grid can be chosen in the settings ([section 11](#11-settings)).
+ones with numbers. A coarser grid can be chosen in the settings ([section 9](#9-settings)).
 
 ---
 
@@ -283,87 +286,7 @@ The program finds these points and marks them with dots:
 
 ---
 
-## 8. Equations, not just y = …
-
-You can write not only `y = …` but any equation with x and y — the program draws every point where it holds.
-
-| | | |
-|---|---|---|
-| ![Circle](img/en/ex-circle.png) | ![Diamond](img/en/ex-abs.png) | ![Heart](img/en/ex-heart.png) |
-| **x² + y² = 9** — a circle of radius 3 | **\|x\| + \|y\| = 4** — a square standing on its corner | **(x² + y² − 1)³ = x²y³** — a heart |
-| ![Folium of Descartes](img/en/ex-folium.png) | ![sin x = cos y](img/en/ex-sin.png) | ![Square root](img/en/ex-sqrt.png) |
-| **x³ + y³ = 3xy** — the folium of Descartes | **sin(x) = cos(y)** — a grid of lines | **y = √x** — only x ≥ 0 |
-
-More to try: `y = log₂(x)`, `x = y²`, `y² = x³ − 3x + 2`, `x·y = 1`, `y = |x − 2| − 1`.
-
-<p align="center"><img src="img/en/ex-log.png" width="300" alt="Graph of y = log₂(x)"></p>
-
-### A product equal to zero: squares
-
-<p align="center"><img src="img/en/ex-squares.png" width="300" alt="The squares sin(πx)·sin(πy) = 0"></p>
-
-**sin(πx)·sin(πy) = 0** draws a grid of squares (**File** → **Examples…** → **Squares**). Why?
-
-- A product is 0 when **at least one** factor is 0.
-- sin(πx) = 0 when x is a whole number: x = …, −2, −1, 0, 1, 2, … These are vertical lines.
-- sin(πy) = 0 when y is a whole number. These are horizontal lines.
-- So the equation holds on both sets of lines at once, and together they make the squares.
-  (The lines x = 0 and y = 0 are there too, they lie under the axes.)
-
-The same trick draws several curves in one row: **(y − x)(y + x) = 0** is the two lines y = x and y = −x,
-and **(x² + y² − 4)(y − x²) = 0** is a circle and a parabola together.
-
-### A curve inside another one: a sine inside the heart
-
-<p align="center"><img src="img/en/ex-heart-sine.png" width="300" alt="A sine wave drawn only inside the heart"></p>
-
-Copy these two lines one by one and paste each into its own empty row (Ctrl+V, or hold your finger on a phone — see section 2). The program turns them into formulas itself:
-
-```
-(x^2 + y^2 - 1)^3 = x^2 y^3
-```
-```
-y = a sin(kx) + 0*sqrt(x^2 y^3 - (x^2 + y^2 - 1)^3)
-```
-
-Then set the sliders: **a = 0.6** (the height of the waves), **k = 6** (how many waves). Or simply open the ready lesson: [heart-sine.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-sine.b2s) (**File** → **Open…**), or choose it in **File** → **Examples…**.
-
-**How it works.** Inside the heart (x² + y² − 1)³ is smaller than x²y³, so the expression under the root x²y³ − (x² + y² − 1)³ is positive; outside it is negative, and a square root of a negative number does not exist. The root is multiplied by 0, so it adds nothing to the sine — but where the root does not exist, the whole formula does not exist either, and the sine is not drawn there. In short, `+ 0·√(…)` works like scissors: the curve stays only where the expression under the root is ≥ 0.
-
-The same trick works for any curve and any region: `y = sin(x) + 0·√(4 − x² − y²)` is a sine only inside the circle of radius 2. To draw only **outside** the heart, swap the two parts under the root: `√((x² + y² − 1)³ − x²y³)`.
-
-### A sine fitted into a heart: beats
-
-<p align="center"><img src="img/en/ex-heart-beat.png" width="300" alt="A sine wave that runs from the bottom edge of the heart to the top edge"></p>
-
-Here the sine is not cut — it stretches and shrinks with the heart and touches both edges in every wave.
-In physics this is called **beats**: a fast wave inside a slow "envelope", y = A(x)·sin(kx). The wave swings
-between +A(x) and −A(x).
-
-For this we need a heart whose top and bottom are written as y = …:
-
-```
-y = cbrt(x^2) + sqrt(1 - x^2)
-```
-```
-y = cbrt(x^2) - sqrt(1 - x^2)
-```
-
-The middle of this heart is ∛(x²), and half of its height is √(1 − x²). So the sine inside it is
-
-```
-y = cbrt(x^2) + sqrt(1 - x^2) sin(kx)
-```
-
-- **√(1 − x²)** is the envelope: the height of the waves follows the heart;
-- **∛(x²)** lifts the waves to the middle of the heart;
-- the slider **k** is how many waves (the picture has k = 30).
-
-Or open the ready lesson: [heart-beat.b2s](https://github.com/NinjaPanas/back-to-school-graph/raw/main/examples/heart-beat.b2s), or choose it in **File** → **Examples…**.
-
----
-
-## 9. When a formula turns red
+## 8. When a formula turns red
 
 If a formula cannot be drawn, its row gets a **red** frame.
 
@@ -386,32 +309,7 @@ Common hints:
 
 ---
 
-## 10. Saving a lesson and a picture
-
-The **File** button (💾 on a phone):
-
-<p align="center"><img src="img/en/phone-file.png" width="340" alt="The File window"></p>
-
-- **Examples…** — ready lessons to open and play with: a heart with a sine inside, a sine fitted into a heart, a smiley, a line, a parabola,
-  a sine wave, a hyperbola, a circle and a diamond with sliders, slanted lines sin x = cos y, squares,
-  a rose, the lemniscate, the folium of Descartes.
-- **Name** — the file will be called this.
-- **Save the lesson** — all the formulas, constants and the visible part of the graph:
-  - **.b2s** — a small file for this program. Open it later with **Open…**;
-  - **HTML** — a page that opens by itself in any browser, even where the program is not installed.
-    Handy for sending to students.
-- **Save a picture of the graph** — for an exercise book, a presentation or a test:
-  - **PNG** — an ordinary picture;
-  - **SVG** — a vector picture, sharp at any size;
-  - **Transparent background** — no white background.
-  The picture is always light, even if the program uses the dark theme.
-
-**The program remembers your formulas by itself.** Close it, open it again — the formulas are still there
-(you will see "Your formulas from last time are back"). Still, save a lesson you want to keep.
-
----
-
-## 11. Settings
+## 9. Settings
 
 <p align="center"><img src="img/en/phone-settings.png" width="340" alt="The Settings window"></p>
 
@@ -433,6 +331,167 @@ The **File** button (💾 on a phone):
   The guide opens right in the program, in the program's language, and works without internet (the pictures there are
   a little smaller). Back to the graph: the **← Back to the graph** button, **Esc** on a computer, or the **Back**
   button on Android. The link at the top of the guide opens the full version on the website.
+
+---
+
+## 10. File: examples, lessons, pictures
+
+The **File** button (💾 on a phone):
+
+<p align="center"><img src="img/en/phone-file.png" width="340" alt="The File window"></p>
+
+- **Examples…** — ready lessons to open and play with: from a line and a parabola to hearts and a bouncing ball.
+  More about them in [section 11](#11-equations-and-fun-examples).
+- **Name** — the file will be called this.
+- **Save the lesson** — all the formulas, constants and the visible part of the graph:
+  - **.b2s** — a small file for this program. Open it later with **Open…**;
+  - **HTML** — a page that opens by itself in any browser, even where the program is not installed.
+    Handy for sending to students.
+- **Save a picture of the graph** — for an exercise book, a presentation or a test:
+  - **PNG** — an ordinary picture;
+  - **SVG** — a vector picture, sharp at any size;
+  - **Transparent background** — no white background.
+  The picture is always light, even if the program uses the dark theme.
+
+**The program remembers your formulas by itself.** Close it, open it again — the formulas are still there
+(you will see "Your formulas from last time are back"). Still, save a lesson you want to keep.
+
+---
+
+## 11. Equations and fun examples
+
+You can write not only `y = …` but any equation with x and y: the program draws every point where it holds.
+This gives curves that cannot be written as y = …, and some of them are beautiful.
+
+### Look at the ready ones
+
+Press **File** → **Examples…**. Ordinary school graphs come first, and the further down, the more curious.
+Here are some of them:
+
+| | | |
+|---|---|---|
+| ![sin x = cos y](img/en/ex-sin.png) | ![Trifolium](img/en/ex-trifolium.png) | ![Folium of Descartes](img/en/ex-folium.png) |
+| **Slanted lines** | **Trifolium** | **Folium of Descartes** |
+| ![Heart](img/en/ex-heart.png) | ![Smiley](img/en/ex-smile.png) | ![Ball](img/en/ex-ball.png) |
+| **Heart** | **Smiley** | **A bouncing ball** |
+
+Open an example and change it: edit a number in the formula or move a slider. In the **smiley** the slider a makes
+it happy or sad, and the **Cassini ovals** break in two when you move the slider c.
+
+### Try some more
+
+These curves are not in the list of examples. Copy a formula and paste it into an empty row (Ctrl+V, or hold your
+finger on the row on a phone, see [section 2](#2-typing-a-formula)):
+
+| What you get | Formula |
+|---|---|
+| A butterfly | `x^6 + y^6 = 4096x^2` |
+| A five-petal flower | `(x^2 + y^2)^3 = 8(x^5 - 10x^3 y^2 + 5x y^4)` |
+| Three rings | `(x^2 + y^2 - 9)((x - 4)^2 + y^2 - 9)((x + 4)^2 + y^2 - 9) = 0` |
+| A target | `cos(sqrt(x^2 + y^2)) = 0` |
+| Beads | `sin(x) sin(y) = 0.5` |
+| A woven net | `sin(x) + sin(y) = sin(x + y)/2` |
+| A three-pointed star | `(x^2 + y^2 + 24x + 36)^2 = 8(2x + 6)^3` |
+| A hat | `y^2 (64 - x^2) = (x^2 + 16y - 64)^2` |
+| A drop | `64y^2 = x^3 (8 - x)` |
+| A nephroid, the “kidney” | `(x^2 + y^2 - 16)^3 = 1728y^2` |
+| A sine wave going uphill | `y - x = 2sin(x + y)` |
+| Waves that calm down | `y = 8sin(3x)/x` |
+| Waves inside waves | `y = 5sin(x) sin(10x)` |
+| Teeth | `y = abs(abs(abs(x) - 4) - 2)` |
+
+They look best alone on the graph: hide or delete the other curves.
+
+### Learn to make your own
+
+Many curious curves rest on simple tricks. Here are three of them. All three pictures are in the examples: open one
+and see how it is made.
+
+#### Squares: a product equal to zero
+
+<p align="center"><img src="img/en/ex-squares.png" width="300" alt="The squares sin(πx)·sin(πy) = 0"></p>
+
+The **Squares** example is a single equation: **sin(πx)·sin(πy) = 0**. Why does it give squares?
+
+- A product is 0 when **at least one** factor is 0.
+- sin(πx) = 0 when x is a whole number: x = …, −2, −1, 0, 1, 2, … These are vertical lines.
+- sin(πy) = 0 when y is a whole number. These are horizontal lines.
+- So the equation holds on both sets of lines at once, and together they make the squares.
+  (The lines x = 0 and y = 0 are there too, they lie under the axes.)
+
+**Make your own.** In each equation move everything to one side, then multiply them: one row draws several curves.
+The three rings above are made this way. Here are two crossed lines, and then a circle with a parabola:
+
+```
+(y - x)(y + x) = 0
+```
+```
+(x^2 + y^2 - 4)(y - x^2) = 0
+```
+
+#### A heart with a sine: a curve can be cut
+
+<p align="center"><img src="img/en/ex-heart-sine.png" width="300" alt="A sine wave drawn only inside the heart"></p>
+
+The example **A heart with a sine inside** has two rows: the heart itself and a sine you can see only inside it.
+
+```
+(x^2 + y^2 - 1)^3 = x^2 y^3
+```
+```
+y = a sin(kx) + 0*sqrt(x^2 y^3 - (x^2 + y^2 - 1)^3)
+```
+
+The trick is the part `+ 0·√(…)`. It works like scissors:
+
+- Inside the heart the expression under the root is positive. The root exists, but it is multiplied by 0,
+  so it does not change the sine.
+- Outside the expression is negative. A negative number has no square root, so the whole formula does not exist
+  there, and the sine is not drawn.
+
+The slider **a** changes the height of the waves, **k** changes how many there are.
+
+**Make your own.** Under the root put an expression that is positive where the curve should stay. Here is a sine
+only inside the circle of radius 2:
+
+```
+y = sin(x) + 0*sqrt(4 - x^2 - y^2)
+```
+
+To keep the curve only **outside**, change the signs under the root: `x^2 + y^2 - 4`.
+
+#### A sine fitted into a heart: beats
+
+<p align="center"><img src="img/en/ex-heart-beat.png" width="300" alt="A sine wave that runs from the bottom edge of the heart to the top edge"></p>
+
+In the example **A sine fitted into a heart (beats)** the waves are not cut: they stretch and shrink with the heart
+and touch both edges every time. For this the heart is written in two rows, the top and the bottom:
+
+```
+y = cbrt(x^2) + sqrt(1 - x^2)
+```
+```
+y = cbrt(x^2) - sqrt(1 - x^2)
+```
+
+The middle of this heart is ∛(x²), and half of its height is √(1 − x²). That gives the sine:
+
+```
+y = cbrt(x^2) + sqrt(1 - x^2) sin(kx)
+```
+
+- **∛(x²)** lifts the waves to the middle of the heart;
+- **√(1 − x²)** sets their height;
+- the slider **k** is how many waves (the picture has k = 30).
+
+In physics a fast wave whose height changes slowly is called **beats**.
+
+**Make your own.** The general recipe is `y = middle + height · sin(kx)`. For example, waves inside a circle of
+radius 5 (set the slider k higher):
+
+```
+y = sqrt(25 - x^2) sin(kx)
+```
 
 ---
 

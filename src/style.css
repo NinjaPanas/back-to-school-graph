@@ -116,15 +116,18 @@ html[lang=uk] #guideText article[lang=en], html[lang=en] #guideText article[lang
 #guideText h1 { font-size: 24px; margin: 16px 0 8px; }
 #guideText h2 { font-size: 21px; margin: 28px 0 8px; }
 #guideText h3 { font-size: 17px; margin: 20px 0 6px; }
+#guideText h4 { font-size: 16px; margin: 18px 0 6px; }
 #guideText a { color: var(--accent); }
 #guideText img { max-width: 100%; height: auto; vertical-align: middle; border-radius: 4px; }
 #guideText p[align=center] { text-align: center; }
 #guideText table { border-collapse: collapse; margin: 8px 0; display: block; overflow-x: auto; }
+#guideText tr:has(td:nth-child(3) img) td { width: 33.3%; }   /* three pictures in a row — the same size */
 #guideText th, #guideText td { border: 1px solid var(--border); padding: 5px 8px; vertical-align: top; }
 #guideText code, #guideText pre { background: var(--page); border-radius: 4px; font: 14px Consolas, monospace; }
 #guideText code { padding: 1px 4px; }
 #guideText pre { padding: 8px 12px; overflow-x: auto; }
 #guideText pre code { padding: 0; }
+#guideText pre code, #guideText td code { user-select: all; -webkit-user-select: all; }   /* one touch selects the whole formula */
 #guideText blockquote { margin: 8px 0; padding: 2px 12px; border-left: 4px solid var(--border); color: var(--muted); }
 #guideText hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
 

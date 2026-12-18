@@ -95,11 +95,10 @@ def view(p,cx,cy,half):
 if want("graphs"):
     p=graph_page()
     try:
-        for name,f,half in [("ex-circle","x^2+y^2=9",4.5),("ex-heart","\\left(x^2+y^2-1\\right)^3=x^2y^3",1.6),
-                            ("ex-folium","x^3+y^3=3xy",3),("ex-sin","\\sin\\left(x\\right)=\\cos\\left(y\\right)",8),
-                            ("ex-abs","\\left|x\\right|+\\left|y\\right|=4",5),("ex-arcsin","y=\\arcsin\\left(x\\right)",2),
-                            ("ex-sqrt","y=\\sqrt{x}",5),("ex-log","y=\\log_2\\left(x\\right)",5)]:
-            setf(p,f);view(p,0,0,half);shot(p,name,square(p),pad=0)
+        setf(p,"y=\\arcsin\\left(x\\right)");view(p,0,0,2);shot(p,"ex-arcsin",square(p),pad=0)
+        for name,key in [("sin","sinCos"),("trifolium","trifolium"),("folium","folium"),("heart","heart"),("smile","smile"),("ball","ball")]:   # straight from the program's own examples
+            p.js(f"window.confirm=()=>true;$('examples').value='{key}';$('examples').onchange()");time.sleep(1.3)
+            shot(p,"ex-"+name,square(p),pad=0)
         setf(p,"y=x^2-3","y=x+1");view(p,0,0,5)
         point_label(p,(1+17**.5)/2,(3+17**.5)/2);shot(p,"points",square(p),pad=0)
         setf(p,"y=x^2","y=2x-1");view(p,1,1,3)
