@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.svg" width="112" alt="Back to School Graph logo"></p>
+
 # Back to School Graph
 
 **English** · [Українська](#українська)

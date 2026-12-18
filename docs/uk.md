@@ -1,5 +1,7 @@
 # Back to School Graph — як користуватися
 
+<p align="center"><img src="img/logo.svg" width="96" alt="Логотип Back to School Graph"></p>
+
 [English](index.md) · **Українська**
 
 Back to School Graph малює графіки функцій: пишеш формулу — одразу бачиш графік. Програма працює без

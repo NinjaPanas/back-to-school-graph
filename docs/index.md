@@ -1,5 +1,7 @@
 # Back to School Graph — how to use it
 
+<p align="center"><img src="img/logo.svg" width="96" alt="Back to School Graph logo"></p>
+
 **English** · [Українська](uk.md)
 
 Back to School Graph draws graphs of functions: type a formula and the graph appears at once. It works
