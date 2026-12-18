@@ -1,0 +1,30 @@
+{
+  "format": "b2s",
+  "version": 1,
+  "program": "0.3.23",
+  "rows": [
+    {
+      "formula": "y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}",
+      "color": 1,
+      "visible": true
+    },
+    {
+      "formula": "y=\\sqrt[3]{x^2}-\\sqrt{1-x^2}",
+      "color": 1,
+      "visible": true
+    },
+    {
+      "formula": "y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}\\sin\\left(kx\\right)",
+      "color": 0,
+      "visible": true
+    }
+  ],
+  "constants": {
+    "k": 30
+  },
+  "view": {
+    "x": 0,
+    "y": 0.4,
+    "half": 1.4
+  }
+}

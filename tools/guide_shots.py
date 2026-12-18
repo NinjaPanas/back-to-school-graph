@@ -125,6 +125,13 @@ if "cut" in ONLY:
              consts={"a":0.6,"k":6})
         p.js("paintRow(rows[0],COLORS[1]);paintRow(rows[1],COLORS[0]);redraw()")   # red heart, blue sine
         view(p,0,0.1,1.5);shot(p,"ex-heart-sine",square(p),pad=0)
+        # the sine fitted into a heart from edge to edge (beats); the dots would hide the waves
+        p.js("changeSetting('points','hide')")
+        setf(p,"y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}","y=\\sqrt[3]{x^2}-\\sqrt{1-x^2}",
+             "y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}\\sin\\left(kx\\right)",consts={"k":30})
+        p.js("paintRow(rows[0],COLORS[1]);paintRow(rows[1],COLORS[1]);paintRow(rows[2],COLORS[0]);redraw()")
+        view(p,0,0.4,1.4);shot(p,"ex-heart-beat",square(p),pad=0)
+        p.js("changeSetting('points','show')")
     finally:p.p.terminate()
 
 # ---------- phone ----------
