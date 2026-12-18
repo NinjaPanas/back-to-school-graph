@@ -125,26 +125,35 @@ function savePicture(kind) {
 // ---------- examples ----------
 // Ready lessons in the «Examples…» list: [constants, [x, y, half] of the view, [formula, colour], …].
 // Their names are in i18n.js (ex_ + the key).
+// The order: first the plain school graphs, the more curious the lower.
 const EXAMPLES = {
-  heartSine: [{ a: 0.6, k: 6 }, [0, 0.1, 1.5],
-    ['\\left(x^2+y^2-1\\right)^3=x^2y^3', 1], ['y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}', 0]],
-  heartBeat: [{ k: 30 }, [0, 0.4, 1.4],
-    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}', 1], ['y=\\sqrt[3]{x^2}-\\sqrt{1-x^2}', 1],
-    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}\\sin\\left(kx\\right)', 0]],
-  smile: [{ a: 1 }, [0, 0, 5],
-    ['x^2+y^2=16', 3], ['\\left(x+2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0],
-    ['\\left(x-2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0], ['y=a\\left(\\frac{x^2}{4}-1\\right)-1+0\\cdot\\sqrt{4-x^2}', 1]],
   line: [{ k: 0.5, b: 1 }, [0, 0, 6], ['y=kx+b', 0]],
   parabola: [{ a: 1, b: 2, c: -3 }, [0, 0, 6], ['y=a\\left(x-b\\right)^2+c', 0]],
   sine: [{ a: 2, k: 1, b: 0 }, [0, 0, 7], ['y=a\\sin\\left(kx+b\\right)', 0]],
   hyperbola: [{ k: 4 }, [0, 0, 8], ['y=\\frac{k}{x}', 0]],
   circle: [{ a: 1, b: 2, r: 3 }, [0, 0, 7], ['\\left(x-a\\right)^2+\\left(y-b\\right)^2=r^2', 0]],
+  ellipse: [{ a: 5, b: 3 }, [0, 0, 6], ['\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1', 0]],
   diamond: [{ a: 4 }, [0, 0, 6], ['\\left|x\\right|+\\left|y\\right|=a', 0]],
   sinCos: [{}, [0, 0, 8], ['\\sin\\left(x\\right)=\\cos\\left(y\\right)', 0]],
   squares: [{}, [0, 0, 4], ['\\sin\\left(\\pi x\\right)\\sin\\left(\\pi y\\right)=0', 1]],
   rose: [{ a: 3 }, [0, 0, 4], ['\\left(x^2+y^2\\right)^3=4a^2x^2y^2', 1]],
+  trifolium: [{ a: 3 }, [-0.5, 0, 3.5], ['\\left(x^2+y^2\\right)\\left(y^2+x\\left(x+a\\right)\\right)=4axy^2', 2]],
   lemniscate: [{ a: 2 }, [0, 0, 4], ['\\left(x^2+y^2\\right)^2=2a^2\\left(x^2-y^2\\right)', 0]],
+  cassini: [{ a: 2, c: 2.1 }, [0, 0, 4], ['\\left(x^2+y^2\\right)^2-2a^2\\left(x^2-y^2\\right)=c^4-a^4', 0]],
   folium: [{ a: 1 }, [0, 0, 3], ['x^3+y^3=3axy', 0]],
+  limacon: [{ a: 1.5, b: 1.5 }, [2.5, 0, 4.5], ['\\left(x^2+y^2-2ax\\right)^2=b^2\\left(x^2+y^2\\right)', 1]],
+  astroid: [{ a: 4 }, [0, 0, 5], ['\\sqrt[3]{x^2}+\\sqrt[3]{y^2}=\\sqrt[3]{a^2}', 0]],
+  heart: [{}, [0, 0.1, 1.5], ['\\left(x^2+y^2-1\\right)^3=x^2y^3', 1]],
+  smile: [{ a: 1 }, [0, 0, 5],
+    ['x^2+y^2=16', 3], ['\\left(x+2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0],
+    ['\\left(x-2\\right)^2+\\left(y-1\\right)^2=\\frac{1}{4}', 0], ['y=a\\left(\\frac{x^2}{4}-1\\right)-1+0\\cdot\\sqrt{4-x^2}', 1]],
+  heartSine: [{ a: 0.6, k: 6 }, [0, 0.1, 1.5],
+    ['\\left(x^2+y^2-1\\right)^3=x^2y^3', 1], ['y=a\\sin\\left(kx\\right)+0\\cdot\\sqrt{x^2y^3-\\left(x^2+y^2-1\\right)^3}', 0]],
+  heartBeat: [{ k: 30 }, [0, 0.4, 1.4],
+    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}', 1], ['y=\\sqrt[3]{x^2}-\\sqrt{1-x^2}', 1],
+    ['y=\\sqrt[3]{x^2}+\\sqrt{1-x^2}\\sin\\left(kx\\right)', 0]],
+  ball: [{}, [1.3, 0.6, 1.4], ['y=\\frac{\\left|\\sin\\left(x^x\\right)\\right|}{2^{\\frac{x^x-\\frac{\\pi}{2}}{\\pi}}}', 4]],
+  sineInSine: [{ a: 2 }, [0, 0, 5], ['y=\\sin\\left(a\\sin\\left(a\\sin\\left(a\\sin\\left(x\\right)\\right)\\right)\\right)', 0]],
 };
 for (const name in EXAMPLES) {
   const option = document.createElement('option');
