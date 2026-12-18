@@ -79,4 +79,5 @@ written together with Claude (Anthropic).
   (`changeSetting('axes','bottom')`), or the axis hides the line (or seems to be it).
 - Opening an example over existing formulas asks `confirm()`, which stops a headless page: in tests set
   `window.confirm = () => true` first.
-- Known small issues: square brackets typed on the keyboard; Google Play would need targetSdk 35 and edge-to-edge.
+- Square brackets (`\lbrack`, `[`) are ordinary brackets (`tokenize`), except the degree in `\sqrt[3]{…}`.
+- Known small issues: Google Play would need targetSdk 35 and edge-to-edge.

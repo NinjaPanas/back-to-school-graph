@@ -94,6 +94,7 @@ On a computer you can simply type:
 | `1/x` | the fraction 1/x |
 | `*` | the multiplication dot · |
 | `\|` | absolute value \|…\| |
+| `[` `]` | square brackets — they work like ordinary ones: `2[x + 1]` = 2(x + 1) |
 | `sin`, `cos`, `tan`, `cot`, `ln`, `lg`, `log` | the function, brackets included |
 | `arcsin`, `arccos`, `arctan`, `arccot` | the inverse function |
 

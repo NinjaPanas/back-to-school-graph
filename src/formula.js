@@ -44,7 +44,15 @@ function tokenize(latex) {
     .replace(/\\(left|right|mleft|mright|displaystyle|textstyle|bigl|bigr)(?![a-zA-Z])/g, '')
     .replace(/\\[,;:! ]/g, '')
     .replace(/−/g, '-');
-  return clean.match(/\\[a-zA-Z]+|\\.|[^\s]/g) || [];
+  const tokens = clean.match(/\\[a-zA-Z]+|\\.|[^\s]/g) || [];
+  // Square brackets typed on the keyboard (\lbrack, \rbrack, [ ]) are ordinary brackets,
+  // except the degree of a root: \sqrt[3]{x}
+  const degree = [];
+  return tokens.map((s, i) => {
+    if (s === '[' || s === '\\lbrack') { degree.push(s === '[' && tokens[i - 1] === '\\sqrt'); return degree.at(-1) ? '[' : '('; }
+    if (s === ']' || s === '\\rbrack') return degree.pop() ? ']' : ')';
+    return s;
+  });
 }
 
 // Operations. Each returns a function (x, v) => number; the value of y is in v.y. hasY — whether y is inside.
