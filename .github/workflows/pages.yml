@@ -1,7 +1,7 @@
-# Вебсторінки проєкту (GitHub Pages):
-#   /      — інструкція з папки docs (Markdown → HTML через Jekyll);
-#   /app/  — сама програма: файл B2SG.<версія>.html з останнього випуску (Releases).
-# Запускається, коли змінюється docs, коли виходить новий випуск, і вручну (вкладка Actions → Run workflow).
+# The project's web pages (GitHub Pages):
+#   /      — the guide from the docs folder (Markdown → HTML via Jekyll);
+#   /app/  — the program itself: the file B2SG.<version>.html from the latest release (Releases).
+# Runs when docs change, when a new release comes out, and by hand (Actions tab → Run workflow).
 name: Pages
 
 on:

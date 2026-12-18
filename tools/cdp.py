@@ -1,5 +1,5 @@
-# Керує Chrome без вікна через протокол DevTools: відкрити сторінку, виконати JavaScript, натиснути, зняти екран.
-# Лише для інструментів розробки (tools/guide_shots.py), у програму не входить.
+# Drives Chrome without a window through the DevTools protocol: open a page, run JavaScript, click, take a screenshot.
+# Only for the development tools (tools/guide_shots.py), not part of the program.
 import socket,os,base64,json,struct,subprocess,time,urllib.request,tempfile
 class Page:
     def __init__(s,url,w=1536,h=864):

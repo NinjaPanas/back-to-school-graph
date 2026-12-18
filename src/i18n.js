@@ -1,5 +1,5 @@
-// Усі написи програми двома мовами. Мову вибирають у налаштуваннях (settings.lang).
-// t('ключ', a, b) — напис поточною мовою; {0}, {1} замінюються на a, b.
+// All the program's texts in two languages. The language is chosen in the settings (settings.lang).
+// t('key', a, b) — the text in the current language; {0}, {1} are replaced with a, b.
 const TEXTS = {
   uk: {
     docTitle: '{0} — графіки функцій', subtitle: 'Графіки функцій',
@@ -98,10 +98,10 @@ const TEXTS = {
 };
 const t = (key, ...args) => (TEXTS[settings.lang][key] ?? TEXTS.uk[key] ?? key).replace(/\{(\d)\}/g, (_, n) => args[n]);
 const english = () => settings.lang === 'en';
-// числа: у нас 2,5 і 1 000; англійською 2.5 і 1,000
+// numbers: in Ukrainian 2,5 and 1 000; in English 2.5 and 1,000
 const formatNumber = (v, options) => v.toLocaleString(english() ? 'en' : 'uk', options).replace('-', '−');
 
-// Написи в index.html: data-t — текст, data-t-title — підказка, data-t-label — назва для читалки екрана
+// Texts in index.html: data-t — text, data-t-title — tooltip, data-t-label — name for a screen reader
 function translatePage() {
   document.documentElement.lang = settings.lang;
   document.title = t('docTitle', APP_NAME);

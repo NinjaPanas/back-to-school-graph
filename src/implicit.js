@@ -1,20 +1,20 @@
-// Рівняння, у яких y не стоїть окремо: y² + y = x² + x, sin y = x, x³ + y³ = 3xy.
-// F(x, y) — ліва частина мінус права; крива там, де F = 0. Тут лише числа, без екрана.
+// Equations in which y does not stand alone: y² + y = x² + x, sin y = x, x³ + y³ = 3xy.
+// F(x, y) — the left side minus the right one; the curve is where F = 0. Only numbers here, no screen.
 
-// Якщо F — многочлен від y не вище другого степеня, точно розв'язуємо його і повертаємо дві функції від x.
-// Інакше null. Степінь визначаємо за значеннями: бере участь і 2y + y, і (y − x)(y + 1).
+// If F is a polynomial in y of degree at most two, we solve it exactly and return two functions of x.
+// Otherwise null. The degree is found from values: both 2y + y and (y − x)(y + 1) count.
 function quadraticBranches(F) {
   const coefficients = x => {
     const s = Math.max(1, Math.abs(x)), c = F(x, 0), plus = F(x, s), minus = F(x, -s);
     const size = Math.max(Math.abs(c), Math.abs(plus), Math.abs(minus));
-    const clean = v => Math.abs(v) <= 1e-13 * size ? 0 : v;   // похибка округлення, а не справжній коефіцієнт
+    const clean = v => Math.abs(v) <= 1e-13 * size ? 0 : v;   // a rounding error, not a real coefficient
     return [clean((plus + minus) / 2 - c) / s / s, clean((plus - minus) / 2) / s, c];
   };
   let checked = 0;
   for (const x of [-11.3, -2.1, -0.6, 0.37, 1.7, 4.9, 23.1]) {
     const [a, b, c] = coefficients(x), ys = [-1e5, -730, -8.1, -1.3, 0.013, 0.6, 3.7, 41, 1e5];
     const z = ys.map(y => F(x, y));
-    if (z.every(Number.isNaN)) continue;   // при такому x виразу немає зовсім, наприклад √x
+    if (z.every(Number.isNaN)) continue;   // for this x the expression does not exist at all, e.g. √x
     const same = Number.isFinite(c) && ys.every((y, i) =>
       Math.abs(z[i] - (a * y * y + b * y + c)) <= 1e-9 * (Math.abs(a) * y * y + Math.abs(b * y) + Math.abs(c) + 1));
     if (!same) return null;
@@ -32,8 +32,8 @@ function quadraticBranches(F) {
   return [x => Math.min(...roots(x)), x => Math.max(...roots(x))];
 }
 
-// Крива F = 0 у прямокутнику w × h пікселів: список відрізків [[x, y], [x, y]].
-// Ділимо екран на клітинки; де F міняє знак — там крива, точне місце на стороні клітинки знаходимо поділом навпіл.
+// The curve F = 0 in a rectangle of w × h pixels: a list of segments [[x, y], [x, y]].
+// The screen is divided into cells; where F changes sign there is a curve; its exact place on the cell side is found by bisection.
 function contour(F, w, h) {
   const STEP = 3, DEEP = 3, segments = [];
   const at = (x, y) => { const v = F(x, y); return Number.isFinite(v) ? v : NaN; };
@@ -46,12 +46,12 @@ function contour(F, w, h) {
       if (Number.isNaN(v)) return null;
       if (v < 0 === negative) { xa = x; ya = y; va = v; } else { xb = x; yb = y; vb = v; }
     }
-    // знак змінився стрибком (1/y, tg y) — це розрив, а не крива
+    // the sign changed by a jump (1/y, tg y) — this is a discontinuity, not a curve
     if (Math.min(Math.abs(va), Math.abs(vb)) > 0.1 * start) return null;
     return Math.abs(va) < Math.abs(vb) ? [xa, ya] : [xb, yb];
   }
 
-  // Знак на кутах однаковий, але F тут так вигинається, що могла двічі пройти через нуль (tg y біля розриву)
+  // The sign at the corners is the same, but F bends so much here that it could cross zero twice (tg y near a discontinuity)
   function hidesCurve(a, b, c, d) {
     const p = a[2], q = b[2], r = c[2], s = d[2];
     const least = Math.min(Math.abs(p), Math.abs(q), Math.abs(r), Math.abs(s));
@@ -59,13 +59,13 @@ function contour(F, w, h) {
     return !(4 * Math.abs(at((a[0] + c[0]) / 2, (a[1] + c[1]) / 2) - (p + q + r + s) / 4) < least);
   }
 
-  function cell(a, b, c, d, depth) {   // кути по колу, кожен [x, y, F]
+  function cell(a, b, c, d, depth) {   // the corners in a circle, each [x, y, F]
     const missing = Number.isNaN(a[2]) + Number.isNaN(b[2]) + Number.isNaN(c[2]) + Number.isNaN(d[2]);
     if (missing === 4) return;
     const na = a[2] < 0, nb = b[2] < 0, nc = c[2] < 0, nd = d[2] < 0;
     const changes = (na !== nb) + (nb !== nc) + (nc !== nd) + (nd !== na);
     if (!missing && !changes && !hidesCurve(a, b, c, d)) return;
-    // край області визначення, перехрестя або крива поруч із розривом: дивимося дрібніше
+    // the edge of the domain, a crossing, or a curve next to a discontinuity: look closer
     if ((missing || changes !== 2) && depth < DEEP) {
       const middle = (p, q) => { const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; return [x, y, at(x, y)]; };
       const ab = middle(a, b), bc = middle(b, c), cd = middle(c, d), da = middle(d, a), o = middle(a, c);
@@ -87,7 +87,7 @@ function contour(F, w, h) {
     }
   }
 
-  // зсув сітки — щоб її лінії не потрапляли точно на осі та інші «круглі» місця
+  // the grid is shifted so that its lines do not fall exactly on the axes and other «round» places
   const START = -STEP - 0.37, rows = [];
   for (let y = START; y <= h + STEP; y += STEP) {
     const line = [];
@@ -101,10 +101,10 @@ function contour(F, w, h) {
   addTouching();
   return segments;
 
-  // sin y = 1, (y³ + y − x)² = 0: F доходить до нуля і повертається, знак не міняється.
-  // Уздовж ліній сітки шукаємо місця, де |F| зменшується до нуля, і сполучаємо сусідні.
+  // sin y = 1, (y³ + y − x)² = 0: F reaches zero and turns back, the sign does not change.
+  // Along the grid lines we look for places where |F| goes down to zero, and join the neighbouring ones.
   function addTouching() {
-    const across = new Map(), down = new Map(), width = rows[0].length;   // сторона клітинки → точка на ній
+    const across = new Map(), down = new Map(), width = rows[0].length;   // cell side → the point on it
     const look = (p, q, r, put) => {
       const size = Math.max(Math.abs(p[2]), Math.abs(r[2])), v = Math.abs(q[2]);
       if (!(v <= 0.5 * size && v <= Math.abs(p[2]) && v <= Math.abs(r[2]))) return;

@@ -1,7 +1,7 @@
-# Картинки для інструкції (docs/img/uk, docs/img/en): відкриває зібрану програму в Chrome без вікна
-# і знімає екран. Потрібні Google Chrome і Pillow (pip install pillow). Спершу — python build.py.
-#   python tools/guide_shots.py docs/img/uk uk        — усі картинки українською
-#   python tools/guide_shots.py docs/img/en en phone  — лише частина: desktop, graphs або phone
+# Pictures for the guide (docs/img/uk, docs/img/en): opens the built program in Chrome without a window
+# and takes screenshots. Needs Google Chrome and Pillow (pip install pillow). Run python build.py first.
+#   python tools/guide_shots.py docs/img/uk uk        — all pictures in Ukrainian
+#   python tools/guide_shots.py docs/img/en en phone  — only a part: desktop, graphs or phone
 import sys,os,time,base64,json,pathlib;D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D)
 sys.stdout.reconfigure(encoding="utf-8")
 from cdp import Page
@@ -13,7 +13,7 @@ os.makedirs(OUT,exist_ok=True)
 ROOT=pathlib.Path(D).parent
 sys.path.insert(0,str(ROOT));import build
 URL=(ROOT/f"{build.SHORT}.{build.VERSION}.html").as_uri()
-S=2  # чіткість
+S=2  # sharpness
 
 def page(w,h):
     p=Page(URL,w,h)
@@ -66,7 +66,7 @@ def point_label(p,x,y):
 
 def want(k): return not ONLY or k in ONLY
 
-# ---------- компʼютер: загальний вигляд з номерами ----------
+# ---------- computer: the general view with numbers ----------
 if want("desktop"):
     p=page(1280,760)
     try:
@@ -81,7 +81,7 @@ if want("desktop"):
         shot(p,"error-desktop","rows[0].box")
     finally:p.p.terminate()
 
-# ---------- графіки — у вигляді телефона: цифри відносно більші ----------
+# ---------- graphs — in the phone view: the digits are relatively larger ----------
 def graph_page():
     p=page(390,800);p.js("showKeys(false)");time.sleep(.4);return p
 def square(p):
@@ -108,14 +108,14 @@ if want("graphs"):
         p.js("changeSetting('grid','fine')")
     finally:p.p.terminate()
 
-# ---------- телефон ----------
+# ---------- phone ----------
 if want("phone"):
     p=page(390,800)
     try:
         setf(p,"y=x^2-3","y=x+1")
         time.sleep(1.2)
         shot(p,"phone",marks=[(1,"$('graph')"),(2,"$('tabs')"),(3,"$('rows')"),(4,"$('keys')"),(5,"$('view')")])
-        # набір y = 1/x: «до» (знаменник порожній) і «після» — та сама картинка екрана
+        # typing y = 1/x: «before» (empty denominator) and «after» — the same screen picture
         setf(p)
         for name,f in [("phone-typing","y=\\\\frac{1}{\\\\placeholder{}}"),("phone-typed","y=\\\\frac{1}{x}")]:
             p.js(f"rows[0].field.setValue('{f}');update();rows[0].field.focus();showKeys(true);$('keys').dataset.page='123'");time.sleep(1.2)

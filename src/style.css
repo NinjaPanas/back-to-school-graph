@@ -1,4 +1,4 @@
-/* Кольори в одному місці. Яка тема — вирішує settings.js */
+/* Colours in one place. Which theme — settings.js decides */
 :root {
   color-scheme: light;
   --selected: #bcd3f5; --selected-text: #000;
@@ -27,7 +27,7 @@ button { cursor: pointer; touch-action: manipulation; }
 #tabs, .pages, .short { display: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* ліворуч панель з формулами, праворуч квадратний графік на всю висоту */
+/* on the left the panel with formulas, on the right a square graph at full height */
 main { height: 100%; display: grid; grid-template-columns: minmax(0, 640px) min(100vh - 24px, 100vw - 440px); justify-content: center; align-items: center; gap: 16px; padding: 12px 16px; }
 #brand { flex: none; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 #brand img { width: 36px; height: 36px; }
@@ -39,7 +39,7 @@ main { height: 100%; display: grid; grid-template-columns: minmax(0, 640px) min(
 .file { flex: none; height: 36px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
 .file:hover, .wide:hover { background: var(--hover); }
 dialog { width: 340px; margin: 56px auto auto max(16px, calc(50vw - 420px)); padding: 0; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .35); }
-dialog::backdrop { background: none; }   /* графік видно, поки вибираєш */
+dialog::backdrop { background: none; }   /* the graph stays visible while choosing */
 dialog form { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 dialog h2 { margin: 0; font-size: 18px; }
 dialog .version { color: var(--muted); font-size: 13px; font-weight: normal; }
@@ -64,7 +64,7 @@ dialog .done { height: 40px; background: var(--fill); color: var(--on-fill); bor
 #panel { align-self: stretch; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 #graph { position: relative; aspect-ratio: 1; }
 #plot { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%205V27M5%2016H27%27%20stroke%3D%27%23fff%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M16%205V27M5%2016H27%27%20stroke%3D%27%231d2530%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 16 16, crosshair; touch-action: none; }
-/* свої курсори: темні з білою обводкою, видно на будь-якому тлі */
+/* our own cursors: dark with a white outline, visible on any background */
 #plot:active { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%204V28M4%2016H28M12%208L16%204L20%208M12%2024L16%2028L20%2024M8%2012L4%2016L8%2020M24%2012L28%2016L24%2020%27%20stroke%3D%27%23fff%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M16%204V28M4%2016H28M12%208L16%204L20%208M12%2024L16%2028L20%2024M8%2012L4%2016L8%2020M24%2012L28%2016L24%2020%27%20stroke%3D%27%231d2530%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 16 16, move; }
 #view { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
 #view button { height: 34px; min-width: 34px; padding: 0 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
@@ -102,11 +102,11 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .row.bad math-field { color: var(--error); }
 .remove { flex: none; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 22px; }
 
-/* сюди пише клавіатура телефону; 16px — щоб iPhone не наближав сторінку */
+/* the phone keyboard types here; 16px so that iPhone does not zoom the page */
 #phoneInput { position: fixed; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
 #keys { flex: none; display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: -6px; }
 .group { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-#keys .break { flex-basis: 100%; height: 0; }   /* перенос рядка між групами кнопок */
+#keys .break { flex-basis: 100%; height: 0; }   /* a line break between button groups */
 .key { min-width: 32px; height: 38px; padding: 0 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 18px; white-space: nowrap; }
 .key:hover, #view button:hover, .zero:hover { background: var(--hover); }
 .key em, .slider em { font: italic 20px Georgia, serif; }
@@ -142,7 +142,7 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
 .scale :nth-child(2) { text-align: center; }
 .scale :nth-child(3) { text-align: right; }
 
-@media (max-width: 800px) {   /* вузький планшет: графік зверху, панель під ним */
+@media (max-width: 800px) {   /* narrow tablet: graph on top, panel below it */
   body, main { height: auto; }
   main { display: flex; flex-direction: column; align-items: stretch; }
   #graph { order: -1; }
@@ -151,13 +151,13 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
   .group { flex-wrap: wrap; }
 }
 
-/* Телефон: графік завжди на екрані, під ним вкладки «Формули» і «Бігунки», кнопки сіткою внизу */
+/* Phone: the graph is always on screen, below it the «Formulas» and «Sliders» tabs, buttons in a grid at the bottom */
 @media (max-width: 600px), (max-height: 500px) {
   body { height: 100vh; height: 100dvh; overflow: hidden; }
   main { height: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; }
   #brand { display: none; }
   #graph { order: -1; flex: none; aspect-ratio: auto; height: 42%; }
-  /* кнопки стовпчиком праворуч від графіка: нічого не закривають, а графік ближчий до квадрата */
+  /* buttons in a column to the right of the graph: they cover nothing, and the graph is closer to a square */
   #plot { width: calc(100% - 46px); }
   #view { right: 0; bottom: 0; flex-direction: column; }
   #view button { width: 40px; height: 40px; padding: 0; }
@@ -170,25 +170,25 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
   #tabs button:not(.gear, .file) { flex: 1; height: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
   #tabs button[aria-pressed=true] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
   #tabs .gear, #tabs .file { width: 40px; height: 40px; padding: 0; }
-  dialog { width: auto; max-width: none; margin: auto 6px 6px; }   /* знизу, щоб графік було видно */
+  dialog { width: auto; max-width: none; margin: auto 6px 6px; }   /* at the bottom, so that the graph is visible */
   #settings fieldset { display: grid; grid-template-columns: 1fr 1fr; }
   dialog label { font-size: 15px; gap: 8px; }
   .grip { width: 26px; height: 40px; padding: 9.5px 6px; }
   #tabs button { white-space: nowrap; }
   #tabs #keysToggle { flex: none; width: 40px; padding: 0; }
   #keysToggle svg { display: block; margin: auto; }
-  /* вкладки на телефоні — словами (боком — значками, див. нижче) */
+  /* tabs on a phone are words (sideways — icons, see below) */
   #tabFormulas .long, #tabSliders .long { display: inline; }
   #tabFormulas .short, #tabSliders .short { display: none; }
   #tabFormulas .short { font: 16px Georgia, serif; white-space: nowrap; }
-  /* осі й точки на телефоні вмикають кнопки біля графіка */
+  /* on a phone the axes and points are switched by the buttons next to the graph */
   #graphSettings { display: none; }
   @media (max-width: 350px) { #tabs button:not(.gear) { font-size: 14px; padding: 0 2px; } }
   #panel:not([data-keys=shown]) #keys { display: none; }
-  /* відкрито клавіатуру телефону: місця зовсім мало, кнопки графіка ховаємо */
+  /* the phone keyboard is open: very little room, hide the graph buttons */
   main:has(#panel[data-keys=phone]) #view { display: none; }
   main:has(#panel[data-keys=phone]) #plot { width: 100%; }
-  /* кнопки сховано: формули займають скільки треба, решта — графіку */
+  /* buttons hidden: the formulas take as much as they need, the rest goes to the graph */
   @media (max-width: 600px) {
     main:has(#panel[data-tab=formulas]:not([data-keys=shown])) #graph { flex: 1 1 0; height: auto; }
     main:has(#panel[data-tab=formulas]:not([data-keys=shown])) #panel { flex: none; }
@@ -206,7 +206,7 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
   #rows { flex: 1 1 0; min-height: 0; max-height: none; }
   .row { gap: 6px; padding: 0 8px; }
   .hint { display: none; }
-  /* помилка у формулі: червоний «!», дотик до нього показує, що не так */
+  /* an error in a formula: a red «!», touching it shows what is wrong */
   .row.bad .hint { display: grid; place-items: center; width: 24px; height: 24px; max-width: none; border-radius: 50%;
     background: var(--error); font-size: 0; cursor: pointer; }
   .row.bad .hint::after { content: '!'; color: #fff; font: bold 15px system-ui, sans-serif; }
@@ -228,12 +228,12 @@ sup .sq, sub .sq { width: 8px; height: 8px; }
   .pages { grid-row: 4; grid-column: 5 / 9; display: flex; gap: 4px; }
   .pages .key { flex: 1; background: var(--hover); font-size: 16px; }
 }
-/* телефон боком: панель ліворуч, графік праворуч */
+/* phone sideways: panel on the left, graph on the right */
 @media (max-height: 500px) and (min-width: 601px) {
   main { flex-direction: row; }
   #graph { order: 0; height: 100%; width: min(100vh + 34px, 54vw); }
   #keys { grid-auto-rows: 36px; }
-  /* вкладки й кнопки — стовпчиком між формулами і графіком, як кнопки графіка з того боку: формулам лишається більше рядків */
+  /* tabs and buttons in a column between the formulas and the graph, like the graph buttons on the other side: the formulas get more rows */
   #panel { position: relative; padding-right: 46px; }
   #tabs { position: absolute; top: 0; right: 0; flex-direction: column; gap: 6px; }
   #tabs button:not(.gear, .file), #tabs .gear, #tabs .file { flex: none; width: 40px; height: 40px; padding: 0; }

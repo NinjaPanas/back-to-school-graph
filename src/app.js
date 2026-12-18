@@ -1,6 +1,6 @@
-const ARCCOT = '\\operatorname{arccot}';   // арккотангенс англійською: окремої команди в MathLive немає
-// Екран: рядки «y =», кнопки конструктора, бігунки.
-const COLORS = Array.from({ length: 10 }, (_, i) => `--curve-${i}`);   // самі кольори — у style.css
+const ARCCOT = '\\operatorname{arccot}';   // arccot in English: MathLive has no command of its own for it
+// The screen: the «y =» rows, the formula buttons, the sliders.
+const COLORS = Array.from({ length: 10 }, (_, i) => `--curve-${i}`);   // the colours themselves are in style.css
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -9,24 +9,24 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-MathfieldElement.fontsDirectory = null;   // шрифти вже всередині сторінки
+MathfieldElement.fontsDirectory = null;   // the fonts are already inside the page
 MathfieldElement.soundsDirectory = null;
 
 const plot = new Plot($('plot'));
-const values = {};       // сталі: одна буква — одне значення на всі рядки
+const values = {};       // constants: one letter — one value for all the rows
 const sliders = {};
 const rows = [];
-let active = null;       // поле, у яке пишуть кнопки
+let active = null;       // the field the buttons type into
 
-// Корінь, дужки, дріб і степінь, всередині яких стоїть курсор, — жирні й сині.
-// Жирність робимо обводкою: ширина знака не змінюється, і формула не стрибає.
+// The root, brackets, fraction and power that hold the cursor are bold and blue.
+// Boldness is drawn as an outline: the glyph width stays the same and the formula does not jump.
 let caretStyle = null, caretCss = '';
 {
-  // курсор або виділений порожній квадратик — всередині, але саме воно не виділене цілком
+  // the cursor or a selected empty box is inside, but the item itself is not selected as a whole
   const inside = ':has(.ML__caret, .ML__selected):not(.ML__selected, .ML__selected *)';
   const line = '> .ML__vlist-t > .ML__vlist-r > .ML__vlist > span >';
-  // .ML__focused — поле у фокусі; .typing — фокус у прихованому полі для клавіатури телефону,
-  // а курсор і підсвітку все одно показуємо, як у фокусі
+  // .ML__focused — the field has focus; .typing — focus is in the hidden field for the phone keyboard,
+  // but the cursor and the highlight are still shown as if focused
   const highlight = on => {
     const root = `${on} :has(> .ML__sqrt-sign)${inside}`;
     const brackets = `${on} .ML__left-right${inside}`;
@@ -47,7 +47,7 @@ let caretStyle = null, caretCss = '';
       -webkit-text-stroke: 0.7px var(--accent);
     }`;
   };
-  // перше правило: виділення і квадратики — за нашою темою, а не лише за системною
+  // first rule: the selection and the boxes follow our theme, not just the system one
   caretCss = (`
     .ML__container {
       --_selection-color: var(--selected-text);
@@ -63,14 +63,14 @@ let caretStyle = null, caretCss = '';
     [part=content] { padding-right: 40px; }
   `);
 }
-try { caretStyle = new CSSStyleSheet(); caretStyle.replaceSync(caretCss); } catch { caretStyle = null; }   // Safari до 16.4 — див. setUp
+try { caretStyle = new CSSStyleSheet(); caretStyle.replaceSync(caretCss); } catch { caretStyle = null; }   // Safari before 16.4 — see setUp
 
-// ---------- рядки ----------
+// ---------- rows ----------
 function paintRow(row, color) {
   row.color = color;
   row.box.style.setProperty('--c', `var(${color})`);
 }
-// палітра кольорів біля кружечка рядка
+// colour palette next to a row's dot
 function showPalette(row) {
   let box = $('palette');
   if (!box) {
@@ -78,7 +78,7 @@ function showPalette(row) {
     box.id = 'palette';
     box.setAttribute('role', 'dialog');
     document.body.append(box);
-    // торкнулися деінде — палітра закривається
+    // a touch anywhere else closes the palette
     document.addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target)) box.hidden = true; }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
   }
@@ -88,12 +88,12 @@ function showPalette(row) {
     b.style.setProperty('--c', `var(${color})`);
     b.setAttribute('aria-label', `${t('curveColor')} ${i + 1}`);
     b.setAttribute('aria-pressed', color === row.color);
-    b.onpointerdown = b.onmousedown = e => e.preventDefault();   // курсор лишається у формулі
+    b.onpointerdown = b.onmousedown = e => e.preventDefault();   // the cursor stays in the formula
     b.onclick = () => { paintRow(row, color); box.hidden = true; redraw(); };
     return b;
   }));
   box.hidden = false;
-  // під кружечком, а якщо внизу не вміщається — над ним
+  // below the dot, or above it if there is no room below
   const r = row.eye.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
   box.style.left = Math.max(4, Math.min(r.left - 8, innerWidth - w - 4)) + 'px';
   box.style.top = (r.bottom + 6 + h < innerHeight ? r.bottom + 6 : Math.max(4, r.top - 6 - h)) + 'px';
@@ -109,7 +109,7 @@ function addRow() {
   const eye = el('button', 'eye');
   paintRow(row, color);
   row.eye = eye;
-  // короткий тап — сховати/показати криву; довгий тап або права кнопка — вибрати колір
+  // short tap — hide/show the curve; long tap or right click — choose a colour
   let timer = 0, held = false;
   eye.addEventListener('pointerdown', () => {
     held = false;
@@ -127,7 +127,7 @@ function addRow() {
   row.field = makeField();
 
   row.hint = el('span', 'hint');
-  row.hint.onclick = () => flash(row.hint.textContent);   // на телефоні напис сховано, видно лише «!»
+  row.hint.onclick = () => flash(row.hint.textContent);   // on a phone the text is hidden, only the «!» is shown
   row.remove = el('button', 'remove', '×');
   row.remove.onclick = () => {
     rows.splice(rows.indexOf(row), 1);
@@ -144,13 +144,13 @@ function addRow() {
   return row;
 }
 
-// Ручка: тягнемо рядок вгору чи вниз. Верхній рядок — верхня крива на графіку.
-// Самі елементи не переставляємо (поле формули при цьому губить курсор), лише міняємо їм order.
+// The grip: drag a row up or down. The top row is the top curve on the graph.
+// The elements themselves are not moved (the formula field would lose its cursor), only their order changes.
 function makeGrip(row) {
   const grip = el('button', 'grip');
   const swap = step => {
     const from = rows.indexOf(row), to = from + step;
-    if (from < 0 || to < 0 || to >= rows.length - 1) return false;   // останній, порожній, лишається внизу
+    if (from < 0 || to < 0 || to >= rows.length - 1) return false;   // the last, empty row stays at the bottom
     rows.splice(from, 1);
     rows.splice(to, 0, row);
     placeRows();
@@ -175,7 +175,7 @@ function makeGrip(row) {
     requestAnimationFrame(follow);
   };
   grip.onpointerdown = e => {
-    e.preventDefault();   // курсор лишається у формулі
+    e.preventDefault();   // the cursor stays in the formula
     grip.setPointerCapture(e.pointerId);
     pointer = e.clientY;
     offset = e.clientY - row.box.getBoundingClientRect().top;
@@ -208,7 +208,7 @@ function makeField() {
   field.addEventListener('focusin', () => {
     typed = [];
     activate(field);
-    if (phoneKeyboard()) setTimeout(toPhoneInput);   // клавіатура телефону лишається відкритою
+    if (phoneKeyboard()) setTimeout(toPhoneInput);   // the phone keyboard stays open
   });
   field.addEventListener('pointerdown', () => { typed = []; });
   field.addEventListener('input', update);
@@ -217,34 +217,34 @@ function makeField() {
   field.addEventListener('keydown', e => onKey(e, field), { capture: true });
   return field;
 }
-// Кожен рядок починається з «y =», але це звичайна частина формули: її можна виділити, скопіювати, змінити
+// Every row starts with «y =», but it is an ordinary part of the formula: it can be selected, copied, changed
 function startWithY(field) {
   const text = () => field.getValue('latex');
   const toEnd = () => { field.position = field.lastOffset; };
   const reset = () => { field.setValue('y=', { silenceNotifications: true }); toEnd(); };
   const ySelected = () => { const [[a, b]] = field.selection.ranges; return Math.min(a, b) === 0 && Math.max(a, b) === 1; };
   reset();
-  // перший дотик до y виділяє його, щоб кнопка (квадрат, корінь…) застосувалася до нього; другий — ставить курсор
+  // the first touch on y selects it, so a button (square, root…) applies to it; the second one places the cursor
   let second = false, caret = null;
   field.addEventListener('pointerdown', e => {
     second = field.hasFocus() && ySelected();
-    // телефон: де стояв курсор до дотику (null — його тут не було або кнопки сховано)
+    // phone: where the cursor was before the touch (null — it was not here or the buttons are hidden)
     const ready = e.pointerType === 'touch' && $('keysToggle').offsetWidth && $('panel').dataset.keys === 'shown';
     caret = ready && active === field && field.selectionIsCollapsed ? field.position : null;
   }, { capture: true });
   field.addEventListener('click', e => {
-    if (!e.isTrusted) return;   // на дотик редактор додає ще й власний click
-    if (justGestured()) return;   // це був не дотик, а прокрутка пальцем чи виділення
+    if (!e.isTrusted) return;   // on a touch the editor adds a click of its own
+    if (justGestured()) return;   // this was not a tap but a finger scroll or a selection
     if ($('panel').dataset.keys === 'hidden') showKeys(true);
     if (phoneKeyboard()) setTimeout(toPhoneInput);
     if (!field.selectionIsCollapsed) return;
     const atCaret = () => { if (field.selectionIsCollapsed && field.position === caret) setPhoneKeyboard(true); };
     const y = /^y\s*=/.test(text()) && field.getElementInfo(1)?.bounds;
     if (y && e.clientX >= y.left - 4 && e.clientX <= y.right + 2) { if (!second) field.selection = { ranges: [[0, 1]] }; }
-    else { if (isBlank(text())) toEnd(); atCaret(); }   // дотик до самого курсора викликає клавіатуру телефону
-  }, { capture: true });   // справжній click редактор далі не пускає
+    else { if (isBlank(text())) toEnd(); atCaret(); }   // a tap on the cursor itself brings up the phone keyboard
+  }, { capture: true });   // the editor does not pass the real click on
   field.addEventListener('focusout', () => { if (!text().trim()) { reset(); update(); } });
-  // вставляємо самі: простий текст (sin(x), sqrt(x), |x|, x²) перекладаємо у формулу; ціле рівняння — замість «y =»
+  // we paste ourselves: plain text (sin(x), sqrt(x), |x|, x²) is turned into a formula; a whole equation replaces «y =»
   field.addEventListener('paste', e => {
     const pasted = e.clipboardData?.getData('text/plain');
     if (!pasted) return;
@@ -254,7 +254,7 @@ function startWithY(field) {
   }, { capture: true });
 }
 
-// те, що можна налаштувати лише після появи поля на сторінці
+// what can be set up only once the field is on the page
 function setUp(field) {
   if (caretStyle && 'adoptedStyleSheets' in field.shadowRoot) {
     field.shadowRoot.adoptedStyleSheets = [...field.shadowRoot.adoptedStyleSheets, caretStyle];
@@ -269,8 +269,8 @@ function setUp(field) {
     if (phoneKeyboard() && e.relatedTarget === $('phoneInput')) e.stopImmediatePropagation();
   }, { capture: true });
   field.inlineShortcuts = {};
-  field.onExport = (_, latex) => latex;   // копіюємо саму формулу, без $$ навколо
-  field.smartSuperscript = false;   // інакше курсор вискакує зі степеня після першої цифри, і x^10 не набрати
+  field.onExport = (_, latex) => latex;   // copy the formula itself, without $$ around it
+  field.smartSuperscript = false;   // otherwise the cursor jumps out of the exponent after the first digit and x^10 cannot be typed
 }
 
 function activate(field) {
@@ -278,10 +278,10 @@ function activate(field) {
   for (const r of rows) r.box.classList.toggle('active', r.field === field);
 }
 
-// Літери вводимо самі: працює і українська розкладка (х, а, с, к… та клавіша X = «ч»)
+// We type letters ourselves: the Ukrainian layout works too (х, а, с, к… and the X key = «ч»)
 const MODULUS = '\\left|#0\\right|';
 const LOOKALIKE = { х: 'x', у: 'y', а: 'a', с: 'c', е: 'e', і: 'i', к: 'k', м: 'm', о: 'o', р: 'p', т: 't' };
-const SIGNS = { '*': '\\cdot ', '|': MODULUS };   // у зошиті множення — крапка, а не зірочка
+const SIGNS = { '*': '\\cdot ', '|': MODULUS };   // in an exercise book multiplication is a dot, not an asterisk
 function onKey(e, field) {
   if (e.key === 'Backspace') eraseLonePower(field);
   const sign = SIGNS[e.key];
@@ -307,10 +307,10 @@ function typeLetter(key, place, field) {
   else insert(letter, field);
 }
 
-// sin, cos, ln… можна набрати літерами. Поки назва не закінчена, літери стоять у формулі
-// як сталі; щойно вона склалася — замінюємо їх на функцію. typed — літери, набрані підряд:
-// letter — що вставили, place — латинська літера на тій самій клавіші (для української розкладки).
-// arc… стоять першими: arcsin закінчується на sin, arctg — на ctg і tg
+// sin, cos, ln… can be typed with letters. Until the name is complete, the letters stand in the formula
+// as constants; as soon as it is complete, they are replaced by the function. typed — letters typed in a row:
+// letter — what was inserted, place — the Latin letter on the same key (for the Ukrainian layout).
+// arc… come first: arcsin ends in sin, arctg in ctg and tg
 const NAMES = {
   arcsin: '\\arcsin', arccos: '\\arccos', arcctg: '\\arcctg', arccot: '\\arcctg', arctg: '\\arctg', arctan: '\\arctg',
   sin: '\\sin', cos: '\\cos', ctg: '\\ctg', cot: '\\ctg', tg: '\\tg', tan: '\\tg', ln: '\\ln', lg: '\\lg', log: '\\log',
@@ -321,14 +321,14 @@ let typed = [];
 function typeName(letter, place, field) {
   typed.push({ letter, place });
   const words = ['letter', 'place'].map(kind => typed.map(t => t[kind] || ' ').join(''));
-  const name = Object.keys(NAMES).find(n => words.some(w => w.endsWith(n)));   // ctg стоїть раніше за tg
+  const name = Object.keys(NAMES).find(n => words.some(w => w.endsWith(n)));   // ctg comes before tg
   if (!name) return false;
   for (let n = 1; n < name.length; n++) field.executeCommand('deleteBackward');
   typed = [];
   insert(call((english() ? ENGLISH_NAMES : NAMES)[name]), field);
   return true;
 }
-// Кнопка arc: натиснув її, наступна з sin, cos, tg, ctg вставляє обернену функцію
+// The arc button: press it, and the next of sin, cos, tg, ctg inserts the inverse function
 const ARC = { '\\sin': '\\arcsin', '\\cos': '\\arccos', '\\tg': '\\arctg', '\\ctg': '\\arcctg', '\\tan': '\\arctan', '\\cot': ARCCOT };
 let arcMode = false;
 function setArc(on) {
@@ -341,7 +341,7 @@ function setArc(on) {
   $('keys').querySelector('.key.arc')?.setAttribute('aria-pressed', on);
 }
 const trig = name => () => { const latex = call(arcMode ? ARC[name] : name); setArc(false); insert(latex); };
-// Степінь до того, що перед курсором. Одразу після назви функції — до самої назви: sin²(x), sin⁻¹(x)
+// A power applies to what is before the cursor. Right after a function name — to the name itself: sin²(x), sin⁻¹(x)
 const FUNCTION_BEFORE = /(\\(?:arc)?(?:sin|cos|tg|ctg|tan|cot)|\\ln|\\lg|\\operatorname\{(?:\\mathrm\{)?[a-z]+\}?\})$/;
 const powerKey = exponent => () => {
   const name = active && active.getValue(0, active.position, 'latex').match(FUNCTION_BEFORE);
@@ -358,13 +358,13 @@ function flash(text) {
   flashTimer = setTimeout(() => { $('message').textContent = ''; }, 3500);
 }
 
-// ---------- конструктор ----------
+// ---------- formula buttons ----------
 function insert(latex, field = active) {
   field.insert(latex, { insertionMode: 'replaceSelection', selectionMode: 'placeholder', focus: !phoneKeyboard() });
   update();
   keepCaretVisible(field);
 }
-// Стерли основу, а степінь лишився першим у рядку: Backspace до нього вже не дістає, тому прибираємо самі
+// The base was erased but the power is left first in the row: Backspace no longer reaches it, so we remove it ourselves
 function eraseLonePower(field) {
   const latex = field.getValue('latex'), rest = latex.replace(/^\^(\{[^{}]*\}|.)/, '');
   if (field.position !== 0 || !field.selectionIsCollapsed || rest === latex) return;
@@ -386,8 +386,8 @@ function newConstant() {
 }
 
 const BOX = '<i class="sq"></i>';
-// Кнопки: [вигляд, що вставити або зробити, ключ напису (i18n.js), клас]. Ключ із буквою — ['variable', 'x'].
-// Англійською — tan і cot замість tg і ctg, крапка замість коми.
+// Buttons: [look, what to insert or do, label key (i18n.js), class]. A key with a letter — ['variable', 'x'].
+// In English — tan and cot instead of tg and ctg, a point instead of a comma.
 const KEYS = () => [
   [['<em>x</em>', 'x', ['variable', 'x'], 'main'], ['<em>y</em>', 'y', ['variable', 'y'], 'main'],
     ...CONSTANTS.map(c => [`<em>${c}</em>`, c, ['constant', c], 'const']),
@@ -399,7 +399,7 @@ const KEYS = () => [
     [`√<span class="rad">${BOX}</span>`, '\\sqrt{#0}', 'sqrt'],
     [`<sup class="deg">3</sup>√<span class="rad">${BOX}</span>`, '\\sqrt[3]{#0}', 'cbrt'],
     [`( ${BOX} )`, '\\left(#0\\right)', 'brackets'], [`| ${BOX} |`, MODULUS, 'abs']],
-  'break',   // функції — з нового рядка, разом із логарифмами
+  'break',   // functions start a new row, together with the logarithms
   [['arc', () => setArc(!arcMode), 'arc', 'arc'],
     ['sin', trig('\\sin'), 'sin', 'trig'], ['cos', trig('\\cos'), 'cos', 'trig'],
     ...(english() ? [['tan', trig('\\tan'), 'tan', 'trig'], ['cot', trig('\\cot'), 'cot', 'trig']]
@@ -410,7 +410,7 @@ const KEYS = () => [
   [['←', () => command('moveToPreviousChar'), 'left'], ['→', () => command('moveToNextChar'), 'right'],
     ['⌫', () => command('deleteBackward'), 'erase']],
 ];
-// На телефоні кнопки стоять сіткою: ці — завжди на місці, решта — на сторінках 123 / abc / sin
+// On a phone the buttons stand in a grid: these are always in place, the rest are on the pages 123 / abc / sin
 const PHONE_ORDER = ['x', 'y', 'newConstant', 'add', 'subtract', 'multiply', 'fraction', 'erase',
   'square', 'power', 'sqrt', 'cbrt', 'brackets', 'abs', 'left', 'right'];
 const phonePage = id => /^\d$|decimal|equals/.test(id) ? '123' : /constant|phoneKeyboard/.test(id) ? 'abc' : 'sin';
@@ -429,17 +429,17 @@ function makeKeys() {
       if (place < 0) b.dataset.page = phonePage(id);
       b.style.setProperty('--order', place >= 0 ? place : id === 'equals' ? 51 : 50);
       b.setAttribute('aria-label', title);
-      b.onpointerdown = b.onmousedown = e => e.preventDefault();   // курсор лишається у формулі
+      b.onpointerdown = b.onmousedown = e => e.preventDefault();   // the cursor stays in the formula
       b.onclick = () => {
         typed = [];
-        if (!/\b(arc|trig)\b/.test(cls)) setArc(false);   // arc, а потім інша кнопка — передумали
+        if (!/\b(arc|trig)\b/.test(cls)) setArc(false);   // arc, then another button — changed one's mind
         return typeof action === 'string' ? insert(action) : action();
       };
       box.append(b);
     }
     $('keys').append(box);
   }
-  // перемикачі сторінок — видно лише на телефоні
+  // page switches — visible only on a phone
   const pages = el('div', 'pages');
   for (const page of ['123', 'abc', 'sin']) {
     const b = el('button', 'key', page);
@@ -450,7 +450,7 @@ function makeKeys() {
     pages.append(b);
   }
   $('keys').append(pages);
-  arcMode = false;   // кнопки нові — режим arc скинуто
+  arcMode = false;   // new buttons — arc mode is reset
 }
 
 function showTab(tab) {
@@ -458,7 +458,7 @@ function showTab(tab) {
   $('tabFormulas').setAttribute('aria-pressed', tab === 'formulas');
   $('tabSliders').setAttribute('aria-pressed', tab === 'sliders');
 }
-// Телефон: кнопки можна сховати — тоді графік більший. Дотик до формули повертає їх
+// Phone: the buttons can be hidden, and the graph gets bigger. Touching a formula brings them back
 function showKeys(shown) {
   if (phoneKeyboard()) setPhoneKeyboard(false);
   $('panel').dataset.keys = shown ? 'shown' : 'hidden';
@@ -466,14 +466,14 @@ function showKeys(shown) {
   if (!shown) active?.blur();
   else if (active) requestAnimationFrame(() => active.closest('.row').scrollIntoView({ block: 'nearest' }));
 }
-// ---------- клавіатура самого телефону ----------
-// Пише вона у сховане поле phoneInput, а ми переносимо літери у формулу. Поле формули при цьому
-// «думає», що курсор і далі в ньому (подію blur до нього не пускаємо), тому курсор видно.
+// ---------- the phone's own keyboard ----------
+// It types into the hidden field phoneInput, and we move the letters into the formula. The formula field
+// meanwhile «thinks» the cursor is still in it (we do not let the blur event reach it), so the cursor is visible.
 const phoneKeyboard = () => $('panel').dataset.keys === 'phone';
 const sinkOf = field => field.shadowRoot.querySelector('[part=keyboard-sink]');
 let lowest = 0;
 function setPhoneKeyboard(on) {
-  // поля формул звичайно просять клавіатуру не показувати; url — клавіатура без підказок слів
+  // formula fields normally ask for no keyboard; url — a keyboard without word suggestions
   for (const r of rows) sinkOf(r.field).setAttribute('inputmode', on ? 'url' : 'none');
   if (on) {
     if (!active.hasFocus()) active.focus();
@@ -487,8 +487,8 @@ function setPhoneKeyboard(on) {
   }
   showTyping();
 }
-// Телефон не каже, яку клавішу натиснуто, а просто змінює текст. Тому порівнюємо його до і після.
-// SPARE — запас, щоб було що стирати.
+// The phone does not say which key was pressed, it just changes the text. So we compare it before and after.
+// SPARE — a reserve, so that there is something to erase.
 const SPARE = '    ';
 let phoneText = SPARE;
 function resetPhoneInput() {
@@ -496,7 +496,7 @@ function resetPhoneInput() {
   $('phoneInput').setSelectionRange(SPARE.length, SPARE.length);
 }
 function toPhoneInput() { typed = []; resetPhoneInput(); $('phoneInput').focus({ preventScroll: true }); showTyping(); }
-// курсор у формулі видно й тоді, коли набираємо клавіатурою телефону
+// the cursor in the formula is visible also while typing with the phone keyboard
 function showTyping() {
   for (const r of rows) r.field.classList.toggle('typing', phoneKeyboard() && r.field === active);
 }
@@ -508,7 +508,7 @@ function readPhoneInput() {
   phoneText = now;
   if (erased) typed = [];
   for (let n = 0; n < erased; n++) command('deleteBackward');
-  // вставка з буфера клавіатури телефону приходить цілим шматком: формулу вставляємо цілою
+  // a paste from the phone keyboard's clipboard arrives as one piece: we paste the formula whole
   if (added.length > 2 || (added.length > 1 && /[\\{}^=()|]/.test(added))) { typed = []; pasteFormula(added, active); return; }
   for (const char of added) typeChar(char, active);
 }
@@ -519,10 +519,10 @@ $('phoneInput').onkeydown = e => {
   if (move) { e.preventDefault(); command(move); }
   if (e.key === 'Enter') { e.preventDefault(); showKeys(true); }
 };
-// Сховали її кнопкою «назад» — сторінка знову висока: повертаємо наші кнопки
+// Hidden with the «back» button — the page is tall again: bring our buttons back
 let lastWidth = innerWidth;
 window.addEventListener('resize', () => {
-  if (innerWidth !== lastWidth) { lastWidth = innerWidth; lowest = innerHeight; return; }   // телефон повернули — це не клавіатура
+  if (innerWidth !== lastWidth) { lastWidth = innerWidth; lowest = innerHeight; return; }   // the phone was turned — this is not the keyboard
   if (!phoneKeyboard()) return;
   lowest = Math.min(lowest, innerHeight);
   if (innerHeight > lowest + 120) showKeys(true);
@@ -535,11 +535,11 @@ function typeChar(char, field) {
   else { typed = []; field.executeCommand(['typedText', PHONE_SIGNS[char] || char, { simulateKeystroke: true }]); update(); }
 }
 
-// ---------- дотики до формули ----------
-// Як у звичайних полях телефону: провести пальцем — формула їде вбік; утримати — виділення
-// (не відпускаючи, тягни — виділення росте), а потім меню «Вирізати / Копіювати / Вставити / Вибрати все».
+// ---------- touches on a formula ----------
+// As in ordinary phone fields: swipe — the formula moves sideways; hold — selection
+// (keep holding and drag — the selection grows), and then the menu «Cut / Copy / Paste / Select all».
 const contentOf = field => field.shadowRoot.querySelector('[part=content]');
-// курсор тримаємо подалі від країв, щоб він не ховався під хрестиком
+// keep the cursor away from the edges so it does not hide under the cross
 function keepCaretVisible(field) {
   requestAnimationFrame(() => {
     const box = contentOf(field), caret = field.shadowRoot.querySelector('.ML__caret, .ML__text-caret');
@@ -559,9 +559,9 @@ function touchField(field) {
       scroll: contentOf(field).scrollLeft, ranges: field.selection.ranges };
     g.timer = setTimeout(() => startSelecting(g), 500);
   }, { capture: true });
-  field.addEventListener('contextmenu', e => e.preventDefault());   // своє меню замість меню браузера
+  field.addEventListener('contextmenu', e => e.preventDefault());   // our own menu instead of the browser's
 }
-// рух пальця перехоплюємо раніше за редактор: сам він на дотик виділяв би
+// finger movement is caught before the editor: on a touch it would select by itself
 window.addEventListener('pointermove', e => {
   const g = gesture;
   if (!g || e.pointerId !== g.id) return;
@@ -575,11 +575,11 @@ for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type,
   const g = gesture;
   if (!g || e.pointerId !== g.id) return;
   clearTimeout(g.timer);
-  if (g.mode === 'wait') { gesture = null; return; }   // звичайний дотик — його обробляє редактор
+  if (g.mode === 'wait') { gesture = null; return; }   // an ordinary tap — the editor handles it
   gestureEnd = performance.now();
   setTimeout(() => {
     if (g.mode === 'pan') {
-      // редактор переставив курсор під палець — повертаємо, а формулу лишаємо там, куди її посунули
+      // the editor moved the cursor under the finger — put it back, and leave the formula where it was scrolled
       const scroll = contentOf(g.field).scrollLeft;
       g.field.selection = { ranges: g.ranges };
       requestAnimationFrame(() => { contentOf(g.field).scrollLeft = scroll; gesture = null; });
@@ -594,14 +594,14 @@ function startSelecting(g) {
   navigator.vibrate?.(20);
   const at = g.field.getOffsetFromPoint(g.x, g.y);
   if (at < 0 || isBlank(g.field.getValue('latex'))) return;
-  // утримання виділяє знак під пальцем (у тексті було б слово)
+  // holding selects the character under the finger (in text it would be a word)
   g.anchor = at > 0 ? [at - 1, at] : [0, Math.min(1, g.field.lastOffset)];
   g.field.selection = { ranges: [g.anchor] };
 }
 function selectTo(g, x, y) {
   if (!g.anchor) return;
   const box = contentOf(g.field), r = box.getBoundingClientRect();
-  if (x > r.right - 24) box.scrollLeft += 8; else if (x < r.left + 24) box.scrollLeft -= 8;   // біля краю формула підкручується
+  if (x > r.right - 24) box.scrollLeft += 8; else if (x < r.left + 24) box.scrollLeft -= 8;   // near the edge the formula scrolls
   const to = g.field.getOffsetFromPoint(x, y);
   if (to < 0) return;
   g.field.selection = { ranges: [[Math.min(g.anchor[0], to), Math.max(g.anchor[1], to)]] };
@@ -627,12 +627,12 @@ function showEditMenu(field, x) {
   menu.replaceChildren(...items.map(([name, action]) => {
     const b = el('button', '', t(name));
     b.setAttribute('role', 'menuitem');
-    b.onpointerdown = b.onmousedown = e => e.preventDefault();   // фокус лишається, де був
+    b.onpointerdown = b.onmousedown = e => e.preventDefault();   // focus stays where it was
     b.onclick = () => { hideEditMenu(); action(); };
     return b;
   }));
   menu.hidden = false;
-  // над рядком, а як не вміщається — під ним
+  // above the row, or below it if there is no room
   const r = field.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
   menu.style.left = Math.max(4, Math.min(x - w / 2, innerWidth - w - 4)) + 'px';
   menu.style.top = (r.top - h - 8 > 4 ? r.top - h - 8 : r.bottom + 8) + 'px';
@@ -640,7 +640,7 @@ function showEditMenu(field, x) {
 async function copySelection(field) {
   const [[a, b]] = field.selection.ranges;
   const text = field.getValue(Math.min(a, b), Math.max(a, b), 'latex');
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* нижче — старий спосіб */ }
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* below — the old way */ }
   const area = el('textarea');
   area.value = text;
   area.readOnly = true;
@@ -661,16 +661,16 @@ async function pasteClipboard(field) {
 function pasteFormula(text, field) {
   const latex = plainToLatex(text);
   if (!latex) return;
-  if (isBlank(field.getValue('latex')) && latex.includes('=')) field.executeCommand('selectAll');   // ціле рівняння — замість «y =»
+  if (isBlank(field.getValue('latex')) && latex.includes('=')) field.executeCommand('selectAll');   // a whole equation replaces «y =»
   insert(latex, field);
 }
-// Формула, скопійована з чату, сайту чи Word: sin(x), sqrt(x+1), |x|, x², x^-2, 2*x, log2(x) → LaTeX
+// A formula copied from a chat, a website or Word: sin(x), sqrt(x+1), |x|, x², x^-2, 2*x, log2(x) → LaTeX
 const PLAIN_FUNCTIONS = ['sqrt', 'cbrt', 'abs', 'exp', 'arcsin', 'arccos', 'arctan', 'arctg', 'arccot', 'arcctg',
   'asin', 'acos', 'atan', 'acot', 'sin', 'cos', 'tan', 'tg', 'cot', 'ctg', 'ln', 'lg', 'log'];
 const SUPERSCRIPT = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
 function plainToLatex(text) {
   const s = text.trim().replace(/^\$+|\$+$/g, '').trim();
-  if (/\\[a-zA-Z]/.test(s)) return s;   // уже LaTeX — скопійовано з цієї ж програми
+  if (/\\[a-zA-Z]/.test(s)) return s;   // already LaTeX — copied from this same program
   return convertPlain(s
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => `^(${[...m].map(c => SUPERSCRIPT[c]).join('')})`)
     .replace(/\*\*/g, '^').replace(/[×·∙*]/g, '·').replace(/÷/g, '/').replace(/[−–]/g, '-')
@@ -679,7 +679,7 @@ function plainToLatex(text) {
 function convertPlain(s) {
   let out = '', i = 0, bar = false;
   const spaces = () => { while (s[i] === ' ') i++; };
-  const inside = () => {   // i стоїть на «(»: вміст дужок, i — після «)»
+  const inside = () => {   // i stands on «(»: the contents of the brackets, i — after «)»
     const start = i + 1;
     let depth = 0;
     do { if (s[i] === '(') depth++; else if (s[i] === ')') depth--; i++; } while (i < s.length && depth > 0);
@@ -692,7 +692,7 @@ function convertPlain(s) {
     const m = next(/^(\d+([.,]\d+)?|pi|[a-zA-Z])/);
     return m ? convertPlain(m) : '#0';
   };
-  const power = () => {   // після ^
+  const power = () => {   // after ^
     spaces();
     if (s[i] === '(') return `^{${inside()}}`;
     const m = next(/^-?(\d+([.,]\d+)?|[a-zA-Z])/);
@@ -707,7 +707,7 @@ function convertPlain(s) {
     if (/[a-zA-Z]/.test(c)) {
       if (s.startsWith('pi', i)) { out += '\\pi '; i += 2; continue; }
       const name = PLAIN_FUNCTIONS.find(n => s.startsWith(n, i));
-      if (!name) { out += c; i++; continue; }   // окремі букви — змінні й сталі
+      if (!name) { out += c; i++; continue; }   // single letters — variables and constants
       i += name.length;
       const degree = s[i] === '^' ? (i++, power()) : '';   // sin^2(x)
       const base = name === 'log' ? (s[i] === '_' ? (i++, argument()) : next(/^\d+/) || '') : '';
@@ -736,11 +736,11 @@ $('keysToggle').onclick = () => {
 $('tabFormulas').onclick = () => showTab('formulas');
 $('tabSliders').onclick = () => showTab('sliders');
 
-// ---------- бігунки ----------
+// ---------- sliders ----------
 const formatValue = v => formatNumber(v, { maximumSignificantDigits: 15 });
 function parseValue(text) {
   const raw = text.replace(/\s/g, '').replace(/[−–]/g, '-');
-  // кома — десяткова, як і у формулах; лише англійське 1,234.5 — це тисячі
+  // a comma is the decimal sign, as in formulas; only English 1,234.5 means thousands
   const clean = english() && /^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.');
   return clean === '' ? NaN : Number(clean);
 }
@@ -752,7 +752,7 @@ function makeSlider(name) {
   const input = el('input', 'value');
   input.type = 'text';
   const zero = el('button', 'zero', '0');
-  // поза межами −10…10 повзунок стоїть скраю, а рахуємо зі справжнім числом
+  // outside −10…10 the slider stands at the edge, but the real number is used
   const set = v => { values[name] = v; range.value = v; input.value = formatValue(v); redraw(); };
   range.oninput = () => set(Number(range.value));
   range.addEventListener('pointerdown', () => { plot.held = true; });
@@ -764,7 +764,7 @@ function makeSlider(name) {
   input.onchange = commit;
   input.onkeydown = e => { if (e.key === 'Enter') { commit(); input.select(); } };
   input.onfocus = () => input.select();
-  // колесо мишки над бігунком або числом: одна клацанка — крок 0,1 (тачпад шле дрібні кроки, тому їх складаємо)
+  // mouse wheel over a slider or a number: one click — a step of 0.1 (a touchpad sends small steps, so they are added up)
   let wheel = 0;
   const turn = e => {
     e.preventDefault();
@@ -772,7 +772,7 @@ function makeSlider(name) {
     const steps = Math.trunc(wheel / 100);
     if (!steps) return;
     wheel -= steps * 100;
-    // з 1,37 угору — до 1,4, а не одразу до 1,5
+    // from 1.37 upwards — to 1.4, not straight to 1.5
     const tenths = values[name] * 10, start = steps > 0 ? Math.floor(tenths + 1e-9) : Math.ceil(tenths - 1e-9);
     set((start + steps) / 10);
   };
@@ -796,7 +796,7 @@ function makeSlider(name) {
   return box;
 }
 
-// ---------- оновлення ----------
+// ---------- updating ----------
 function update() {
   const used = new Set(), bases = new Set();
   for (const row of rows) {
@@ -810,9 +810,9 @@ function update() {
       row.compiled.constants.forEach(c => used.add(c));
       row.compiled.bases.forEach(c => bases.add(c));
     } catch (e) {
-      if (!(e instanceof FormulaError || e instanceof RangeError)) throw e;   // RangeError — тисячі вкладених дужок
+      if (!(e instanceof FormulaError || e instanceof RangeError)) throw e;   // RangeError — thousands of nested brackets
       row.hint.textContent = e instanceof RangeError ? t('tooDeep') : t(e.message);
-      // бігунки не зникають, поки формулу дописують
+      // sliders do not disappear while a formula is being finished
       for (const c of latex.replace(/\\operatorname\{[^}]*\}|\\[a-zA-Z]+/g, '')) if (isConstant(c)) used.add(c);
       for (const [, c] of latex.matchAll(/\\log_\{?([a-z])/g)) bases.add(c);
     }
@@ -831,7 +831,7 @@ function update() {
   for (const name of 'abcdefghijklmnopqrstuvwz') {
     if (used.has(name)) {
       if (!sliders[name]) sliders[name] = makeSlider(name);
-      // log з основою 1 не існує, тому основа з'являється зі значенням 2
+      // log to base 1 does not exist, so the base appears with the value 2
       if (bases.has(name) && !sliders[name].isConnected && !validBase(values[name])) sliders[name].set(2);
       $('sliders').append(sliders[name]);
     } else if (sliders[name]) sliders[name].remove();
@@ -849,36 +849,36 @@ function redraw() {
     const bad = compiled.bases.find(c => !validBase(values[c]));
     hint.textContent = bad ? t('base', bad) : '';
   }
-  // формула з помилкою — червона; на телефоні напис сховано (він закривав формулу), лишається підказкою
+  // a formula with an error is red; on a phone the text is hidden (it covered the formula), it stays as a tooltip
   for (const row of rows) {
     row.box.classList.toggle('bad', !!row.hint.textContent);
     row.box.title = row.hint.textContent;
   }
-  // y^2 = x — це дві криві одного кольору: по одній на кожен розв'язок
+  // y^2 = x is two curves of one colour: one for each solution
   plot.curves = rows.filter(r => r.visible && r.compiled).flatMap(({ color, compiled }, row) =>
     curvesOf(compiled, values).map(curve => ({ ...curve, color, row })))
-    .reverse();   // хто вище у списку, той малюється останнім, тобто поверх
+    .reverse();   // the higher in the list, the later it is drawn, that is, on top
   plot.draw();
 }
 
-// ---------- налаштування ----------
+// ---------- settings ----------
 for (const gear of document.querySelectorAll('.gear')) gear.onclick = () => {
   for (const input of $('settings').querySelectorAll('input')) {
-    // перемикач увімкнено — це перший варіант у CHOICES
+    // a switch that is on — the first option in CHOICES
     input.checked = settings[input.name] === (input.type === 'checkbox' ? CHOICES[input.name][0] : input.value);
   }
   $('settings').showModal();
 };
-// на комп'ютері назва програми вгорі відкриває те саме вікно: там внизу — автор і ліцензія
+// on a computer the program name at the top opens the same window: the author and licence are at its bottom
 $('brandName').onclick = () => document.querySelector('#brand .gear').click();
 $('settings').addEventListener('change', ({ target: { type, name, value, checked } }) =>
   changeSetting(name, type === 'checkbox' ? CHOICES[name][checked ? 0 : 1] : value));
 for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });   // клік повз вікно
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });   // a click outside the window
 }
 
 $('home').onclick = () => plot.reset();
-// кнопки «Точки» та «Осі» на графіку і ті самі пункти в налаштуваннях — одне й те саме
+// the «Points» and «Axes» buttons on the graph and the same items in the settings are one and the same
 const showSwitches = () => {
   for (const name of ['points', 'axes']) $(name).setAttribute('aria-pressed', settings[name] === CHOICES[name][0]);
 };
@@ -891,7 +891,7 @@ $('zoomIn').onclick = () => plot.zoom(1 / 1.4);
 $('zoomOut').onclick = () => plot.zoom(1.4);
 for (const e of document.querySelectorAll('.version')) e.textContent = 'v' + APP_VERSION;
 
-// ---------- мова ----------
+// ---------- language ----------
 function translateRow(row) {
   row.eye.title = t('showCurve');
   row.eye.setAttribute('aria-label', row.eye.title);
@@ -916,11 +916,11 @@ function translate() {
 }
 translate();
 window.addEventListener('settings', translate);
-// шрифти вантажимо одразу: інакше перший корінь вимірюється ще без них і виділення з'їжджає
+// load the fonts at once: otherwise the first root is measured without them and the selection shifts
 const fontsReady = Promise.allSettled([...document.fonts].map(f => f.load()));
 Promise.all([customElements.whenDefined('math-field'), fontsReady]).then(() => {
   update();
-  if ($('lesson').textContent.trim()) showLesson(readLesson($('lesson').textContent));   // сторінку збережено разом з уроком
+  if ($('lesson').textContent.trim()) showLesson(readLesson($('lesson').textContent));   // the page was saved together with a lesson
   rows[0].field.focus();
   if (ANDROID) startAndroid(); else startAutosave();
 });

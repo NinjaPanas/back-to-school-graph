@@ -23,14 +23,14 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
-/** Оболонка: показує сторінку програми й дає їй доступ до файлів через вікна самої системи. */
+/** The shell: shows the program page and gives it access to files through the system's own dialogs. */
 public class MainActivity extends Activity {
     private static final int SAVE = 1, OPEN = 2, LIMIT = 5_000_000;
     private WebView web;
     private boolean ready, restoring;
     private byte[] toSave;
     private ValueCallback<Uri[]> chosen;
-    private Intent waiting;   // файл, з яким нас відкрили, поки сторінка ще вантажиться
+    private Intent waiting;   // the file we were opened with, while the page is still loading
 
     @Override
     protected void onCreate(Bundle state) {
@@ -41,13 +41,13 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(getColor(R.color.page));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        web.getSettings().setTextZoom(100);   // збільшений шрифт системи розсунув би кнопки
+        web.getSettings().setTextZoom(100);   // a larger system font would push the buttons apart
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                // посилання (автор, ліцензія) — у браузері телефону, а наша сторінка лишається
+                // links (author, licence) open in the phone's browser, and our page stays
                 String scheme = request.getUrl().getScheme();
                 if ("https".equals(scheme) || "http".equals(scheme)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl())); } catch (Exception ignored) { }
@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
 
     private void js(String code) { web.evaluateJavascript(code, null); }
 
-    /** Те, що може викликати сторінка. Приходить з іншого потоку. */
+    /** What the page can call. Arrives from another thread. */
     private class Bridge {
         @JavascriptInterface
         public boolean restoring() { return restoring; }
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         public void save(String name, String type, String base64) {
             byte[] content = Base64.decode(base64, Base64.DEFAULT);
             runOnUiThread(() -> {
-                if (toSave != null) { js("androidSaved && androidSaved(false)"); return; }   // друге натискання, поки відкрито перше вікно
+                if (toSave != null) { js("androidSaved && androidSaved(false)"); return; }   // a second tap while the first dialog is still open
                 toSave = content;
                 keep(content);
                 start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -106,11 +106,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Поки відкрито вікно «куди зберегти», система може вивантажити застосунок з пам'яті:
-    // те, що записуємо, лежить ще й у файлі застосунку
+    // While the «where to save» dialog is open, the system may unload the app from memory:
+    // what we are writing is also kept in the app's own file
     private File pending() { return new File(getCacheDir(), "pending-save"); }
     private void keep(byte[] content) {
-        try (OutputStream out = new FileOutputStream(pending())) { out.write(content); } catch (IOException e) { /* лишиться в пам'яті */ }
+        try (OutputStream out = new FileOutputStream(pending())) { out.write(content); } catch (IOException e) { /* it will stay in memory */ }
     }
     private byte[] kept() {
         try (InputStream in = new FileInputStream(pending())) { return readAll(in, Integer.MAX_VALUE); } catch (IOException e) { return null; }
@@ -130,13 +130,13 @@ public class MainActivity extends Activity {
             chosen = null;
         } else if (code == SAVE) {
             boolean saved = false;
-            if (toSave == null) toSave = kept();   // застосунок встигли вивантажити — беремо з файла
+            if (toSave == null) toSave = kept();   // the app was unloaded meanwhile — take it from the file
             if (uri != null && toSave != null) {
                 try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                     out.write(toSave);
                     saved = true;
                 } catch (IOException | RuntimeException e) {
-                    saved = false;   // сторінка напише «Не збережено»
+                    saved = false;   // the page will say «Not saved»
                 }
             }
             toSave = null;
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         Uri uri = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getData()
                 : Intent.ACTION_SEND.equals(intent.getAction()) ? (Uri) intent.getParcelableExtra(Intent.EXTRA_STREAM) : null;
         if (uri == null || !"content".equals(uri.getScheme())) return;
-        // читаємо не в головному потоці: з повільного сховища вікно інакше зависло б
+        // read off the main thread: with slow storage the window would freeze otherwise
         new Thread(() -> {
             String code;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
@@ -179,16 +179,16 @@ public class MainActivity extends Activity {
         try (Cursor c = getContentResolver().query(uri, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
         } catch (RuntimeException e) {
-            // назви немає — не біда
+            // no name — no problem
         }
-        return null;   // назву підставить сторінка — мовою програми
+        return null;   // the page will fill in the name — in the program's language
     }
 
     @Override
     public void onBackPressed() {
         if (!ready) { super.onBackPressed(); return; }
         web.evaluateJavascript("androidBack()", handled -> {
-            if (!"true".equals(handled)) moveTaskToBack(true);   // згортаємо: формули лишаються
+            if (!"true".equals(handled)) moveTaskToBack(true);   // minimise: the formulas stay
         });
     }
 }
